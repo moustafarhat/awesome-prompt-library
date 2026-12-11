@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import ROOT, first_code_block, load, rel  # noqa: E402
+from build import CONTRIBUTION_TYPES, ROOT, contributor_summary, describe, first_code_block, load, load_contributors, rel  # noqa: E402
 
 SITE_URL = os.environ.get("SITE_URL", "https://moustafarhat.github.io/awesome-prompt-library").rstrip("/")
 REPO_URL = "https://github.com/moustafarhat/awesome-prompt-library"
@@ -279,17 +279,18 @@ def category_page(c: dict) -> str:
 
 
 def contributors_block(prompts: list[dict]) -> str:
-    counts: dict[str, int] = {}
-    for p in prompts:
-        if p.get("author"):
-            counts[p["author"]] = counts.get(p["author"], 0) + 1
+    rows = contributor_summary(load())
+    maint = load_contributors().get("maintainers", [])
     people = "".join(
-        f'<li><a href="https://github.com/{esc(a)}">@{esc(a)}</a> <span class="count">{n} prompt{"s" if n != 1 else ""}</span></li>'
-        for a, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
+        f'<li><a href="https://github.com/{esc(r["login"])}">@{esc(r["login"])}</a> '
+        + " ".join(f'<span class="count" title="{esc(describe(t, n))}">{CONTRIBUTION_TYPES[t][0]} {esc(describe(t, n))}</span>' for t, n in r["types"].items())
+        + "</li>"
+        for r in rows
     )
-    lead = "Prompts in this library were shared by these people. Thank you!" if counts else "Be the first community contributor: your name goes right here."
+    lead = "Thank you to everyone who added a prompt, translated, or improved the library." if rows else "Be the first community contributor: your name goes right here."
+    by = (" Maintained by " + ", ".join(f'<a href="https://github.com/{esc(m)}">@{esc(m)}</a>' for m in maint) + ".") if maint else ""
     return (f'<section class="contrib"><h2>Contributors</h2><p>{lead} '
-            f'<a class="cta" href="{REPO_URL}/issues/new?template=submit-prompt.yml">Submit a prompt</a> (no git needed).</p>'
+            f'<a class="cta" href="{REPO_URL}/issues/new?template=submit-prompt.yml">Submit a prompt</a> (no git needed).{by}</p>'
             + (f"<ul>{people}</ul>" if people else "") + "</section>")
 
 

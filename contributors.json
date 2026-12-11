@@ -1,0 +1,7 @@
+{
+  "maintainers": ["moustafarhat"],
+  "contributions": [
+    { "login": "flaviomartil", "type": "translation", "what": "Spanish README", "pr": 14 },
+    { "login": "flaviomartil", "type": "example", "what": "Example output for 6.1 Ruthless Editor", "pr": 11 }
+  ]
+}
