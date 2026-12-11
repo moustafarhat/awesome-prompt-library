@@ -92,3 +92,6 @@ h1 code, .card code, .list code, .pager code { font-size: 0.85em; background: va
 a.cta { display: inline-block; margin-left: 4px; padding: 4px 12px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; }
 a.cta:hover { text-decoration: none; opacity: .9; }
 @media (prefers-color-scheme: dark) { a.cta { color: #0d1117; } }
+details.example { margin: 18px 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; }
+details.example > summary { cursor: pointer; font-weight: 600; }
+details.example[open] > summary { margin-bottom: 8px; }

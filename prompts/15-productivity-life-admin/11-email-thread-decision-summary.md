@@ -1,6 +1,7 @@
 ---
 id: "15.11"
 title: "Email Thread → Decision Summary"
+author: "flaviomartil"
 ---
 
 ```text

@@ -54,6 +54,15 @@ def markdown(md: str) -> str:
     lines, out, i = md.split("\n"), [], 0
     while i < len(lines):
         line = lines[i]
+        m = re.match(r"^<details>\s*<summary>(.*?)</summary>\s*$", line.strip())
+        if m:  # collapsed example block, as suggested in CONTRIBUTING / issue #3
+            out.append(f'<details class="example"><summary>{inline(m.group(1))}</summary>')
+            i += 1
+            continue
+        if line.strip() == "</details>":
+            out.append("</details>")
+            i += 1
+            continue
         if line.startswith("```"):
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
@@ -77,7 +86,7 @@ def markdown(md: str) -> str:
             out.append(f'<blockquote>{inline(" ".join(q for q in quote if q))}</blockquote>')
         elif line.strip():
             para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(```|>|\d+\. |[-*] )", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(```|>|\d+\. |[-*] |</?details)", lines[i].strip()):
                 para.append(lines[i])
                 i += 1
             out.append(f"<p>{inline(' '.join(para))}</p>")

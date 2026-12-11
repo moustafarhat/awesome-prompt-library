@@ -1344,6 +1344,8 @@ Output format:
 """
 ```
 
+<sub>Contributed by [@flaviomartil](https://github.com/flaviomartil)</sub>
+
 ---
 
 ## 16 · Health, Fitness & Nutrition
