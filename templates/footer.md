@@ -17,9 +17,9 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: pro
 
 ## 💜 Contributors
 
-Everyone who added or improved a prompt. [Join them](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml).
+Thank you to everyone who added a prompt, translated, or improved the library. [Join them](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml): you'll be listed here.
 
-[![Contributors](https://contrib.rocks/image?repo=moustafarhat/awesome-prompt-library)](https://github.com/moustafarhat/awesome-prompt-library/graphs/contributors)
+<!-- contributors -->
 
 ---
 

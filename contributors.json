@@ -1,0 +1,6 @@
+{
+  "maintainers": ["moustafarhat"],
+  "contributions": [
+    { "login": "flaviomartil", "type": "translation", "what": "Spanish README", "pr": 14 }
+  ]
+}

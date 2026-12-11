@@ -74,3 +74,13 @@ Translations of the README into other languages are very welcome. Create `README
 3. Merge with **Create a merge commit**, not squash, so the submitter stays the commit author.
 
 Pull requests opened by the workflow don't trigger other workflows, so the **Check prompts** run doesn't appear on them. The workflow runs the same `build.py --check` itself before opening the pull request.
+
+## For maintainers: crediting contributions that aren't prompts
+
+Prompts are credited automatically from each prompt's `author` field. For translations, examples, code, docs, reviews or ideas, add an entry to `contributors.json` when you merge the pull request:
+
+```json
+{ "login": "their-github-username", "type": "translation", "what": "Spanish README", "pr": 14 }
+```
+
+`type` is one of `translation`, `example`, `code`, `docs`, `review`, `idea`. Then run `python scripts/build.py`: the Contributors section in the README and on the website is regenerated, and `--check` fails if an entry is invalid.

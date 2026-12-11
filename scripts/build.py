@@ -23,6 +23,21 @@ TEMPLATES = ROOT / "templates"
 SEPARATOR = "\n\n---\n\n"
 AUTHOR_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")  # a GitHub username
 SUBMIT_FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "submit-prompt.yml"
+CONTRIBUTORS = ROOT / "contributors.json"
+CONTRIBUTION_TYPES = {  # type -> (emoji, one, many); prompts come from each prompt's author field
+    "prompt": ("📝", "prompt", "prompts"),
+    "translation": ("🌍", "translation", "translations"),
+    "example": ("💡", "example", "examples"),
+    "code": ("🛠️", "code change", "code changes"),
+    "docs": ("📖", "docs change", "docs changes"),
+    "review": ("👀", "review", "reviews"),
+    "idea": ("🤔", "idea", "ideas"),
+}
+
+
+def describe(t: str, n: int) -> str:
+    _, one, many = CONTRIBUTION_TYPES[t]
+    return f"{n} {one if n == 1 else many}"
 
 
 # ---------- tiny frontmatter reader/writer (keys are flat; values are JSON or bare strings) ----------
@@ -101,7 +116,79 @@ def validate(sections: list[dict]) -> list[str]:
             if author is not None and not (isinstance(author, str) and AUTHOR_RE.fullmatch(author)):
                 errors.append(f"{where}: author must be a GitHub username without @, got {author!r}")
     errors += check_submit_form(sections)
+    errors += check_contributors()
     return errors
+
+
+def load_contributors() -> dict:
+    if not CONTRIBUTORS.exists():
+        return {"maintainers": [], "contributions": []}
+    return json.loads(CONTRIBUTORS.read_text(encoding="utf-8"))
+
+
+def check_contributors() -> list[str]:
+    try:
+        data = load_contributors()
+    except json.JSONDecodeError as e:
+        return [f"contributors.json: invalid JSON ({e})"]
+    errors = []
+    for login in data.get("maintainers", []):
+        if not AUTHOR_RE.fullmatch(str(login)):
+            errors.append(f"contributors.json: maintainer {login!r} is not a GitHub username")
+    for i, c in enumerate(data.get("contributions", []), 1):
+        where = f"contributors.json: contribution #{i}"
+        if not AUTHOR_RE.fullmatch(str(c.get("login", ""))):
+            errors.append(f"{where}: login {c.get('login')!r} is not a GitHub username")
+        if c.get("type") not in CONTRIBUTION_TYPES or c.get("type") == "prompt":
+            errors.append(f"{where}: type must be one of {sorted(set(CONTRIBUTION_TYPES) - {'prompt'})} (prompts are credited with the author field)")
+        if not str(c.get("what", "")).strip():
+            errors.append(f"{where}: 'what' is empty")
+    return errors
+
+
+def contributor_summary(sections: list[dict]) -> list[dict]:
+    """One entry per person: counts per contribution type, prompts first. Maintainers excluded."""
+    data = load_contributors()
+    people: dict[str, dict[str, int]] = {}
+    for s in sections:
+        for it in s["items"]:
+            a = it["meta"].get("author")
+            if a:
+                people.setdefault(a, {}).setdefault("prompt", 0)
+                people[a]["prompt"] += 1
+    for c in data.get("contributions", []):
+        people.setdefault(c["login"], {}).setdefault(c["type"], 0)
+        people[c["login"]][c["type"]] += 1
+    maint = {m.lower() for m in data.get("maintainers", [])}
+    order = list(CONTRIBUTION_TYPES)
+    rows = [{"login": k, "types": {t: v[t] for t in order if t in v}} for k, v in people.items() if k.lower() not in maint]
+    rows.sort(key=lambda r: (-sum(r["types"].values()), r["login"].lower()))
+    return rows
+
+
+def render_contributors(sections: list[dict]) -> str:
+    data = load_contributors()
+    rows = contributor_summary(sections)
+    out = []
+    if rows:
+        cells = []
+        for r in rows:
+            badges = " ".join(f'<span title="{describe(t, n)}">{CONTRIBUTION_TYPES[t][0]}{n if n > 1 else ""}</span>' for t, n in r["types"].items())
+            cells.append(
+                f'<td align="center" valign="top" width="14%"><a href="https://github.com/{r["login"]}">'
+                f'<img src="https://github.com/{r["login"]}.png?size=100" width="72" alt="@{r["login"]}"><br><sub><b>@{r["login"]}</b></sub></a><br>{badges}</td>'
+            )
+        table = ["<table>"]
+        for i in range(0, len(cells), 7):
+            table.append("  <tr>" + "".join(cells[i:i + 7]) + "</tr>")
+        table.append("</table>")
+        out.append("\n".join(table))
+        out.append(" · ".join(f"{e} {many}" for e, _, many in CONTRIBUTION_TYPES.values()))
+    else:
+        out.append("*No community contributors yet. Be the first!*")
+    if data.get("maintainers"):
+        out.append("Maintained by " + ", ".join(f"[@{m}](https://github.com/{m})" for m in data["maintainers"]) + ".")
+    return "\n\n".join(out)
 
 
 def check_submit_form(sections: list[dict]) -> list[str]:
@@ -147,7 +234,7 @@ def render_section(s: dict) -> str:
 
 def render_readme(sections: list[dict]) -> str:
     header = (TEMPLATES / "header.md").read_text(encoding="utf-8").strip("\n")
-    footer = (TEMPLATES / "footer.md").read_text(encoding="utf-8").strip("\n")
+    footer = (TEMPLATES / "footer.md").read_text(encoding="utf-8").strip("\n").replace("<!-- contributors -->", render_contributors(sections))
     blocks = [header, render_toc(sections)] + [render_section(s) for s in sections] + [footer]
     return SEPARATOR.join(blocks) + "\n"
 
