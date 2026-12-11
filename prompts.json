@@ -1739,6 +1739,17 @@
     "path": "prompts/15-productivity-life-admin/10-home-project-planner.md"
   },
   {
+    "id": "15.11",
+    "title": "Email Thread → Decision Summary",
+    "category": "Productivity & Life Admin",
+    "prompt": "You are summarizing a long email thread for someone joining it late. The thread is about: {{topic or decision in question}}.\n\nRead the whole thread in order, then write a decision summary — not a generic summary of every message.\n\nRules:\n- Attribute every position to the person who stated it; do not merge different senders' views into one voice.\n- Separate confirmed decisions from proposals, tentative agreements, and rejected options. Never upgrade a proposal into a decision.\n- Do not invent owners, dates, or commitments that the thread does not state — mark them \"not stated\".\n- Flag contradictions between messages and information that is still missing.\n\nOutput format:\n1. Decision status (2–3 lines: decided / not yet decided, and on what)\n2. Confirmed decisions (with who confirmed them)\n3. Positions by person (one line each: name — what they want, and their main concern)\n4. Open questions and blockers (who needs to answer or decide each one)\n5. Action items (owner, task, due date or \"not stated\")\n6. Timeline (the key turns: proposal → objection → revised proposal → outcome)\n\n\"\"\"\n{{email thread}}\n\"\"\"",
+    "variables": [
+      "email thread",
+      "topic or decision in question"
+    ],
+    "path": "prompts/15-productivity-life-admin/11-email-thread-decision-summary.md"
+  },
+  {
     "id": "16.1",
     "title": "Workout Program",
     "category": "Health, Fitness & Nutrition",
