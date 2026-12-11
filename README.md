@@ -2,7 +2,7 @@
 
 # 🧠 Awesome Prompt Library
 
-### The most complete, copy-paste-ready library of AI prompts — organized by category, built for 2026-era models.
+### 220+ structured, copy-paste-ready AI prompts for 2026-era models: role, context, constraints and output format in every one.
 
 **Works with ChatGPT · Claude · Gemini · Grok · DeepSeek · Llama · Mistral · Copilot · Cursor · Midjourney · and any LLM.**
 
@@ -28,6 +28,7 @@ Most prompt lists are a pile of one-liners like *"Act as a Linux terminal"*. Thi
 - **Fill-in-the-blank variables.** Anything in `{{double_braces}}` is yours to replace. Everything else is tested wording.
 - **Modern use cases.** AI coding agents, `AGENTS.md` / `CLAUDE.md` files, deep research, reasoning models, image & video generation, building AI apps — not just 2023 chat tricks.
 - **Model-agnostic.** No jailbreaks, no vendor lock-in. Paste into any capable model.
+- **One file per prompt.** Every prompt lives in [`prompts/`](prompts/) with its own link, and all of them are in [`prompts.json`](prompts.json) for apps and scripts.
 - **Free forever.** CC0 public domain. Use it in products, courses, and companies with no attribution required.
 
 > **How to use:** find a category → copy the block → replace the `{{variables}}` → paste into your AI. That's it.
@@ -59,7 +60,6 @@ Most prompt lists are a pile of one-liners like *"Act as a Linux terminal"*. Thi
 Read this once; it will improve every prompt you write.
 
 ### The 6-part prompt formula
-
 ```text
 ROLE:        Who the AI should be ("You are a senior tax accountant…")
 CONTEXT:     Background the AI can't guess (audience, situation, goal, what you've tried)
@@ -70,7 +70,6 @@ EXAMPLES:    One or two samples of "good" (optional but powerful)
 ```
 
 ### 12 rules that consistently work
-
 1. **Be specific about the goal, not just the task.** "Write an email" < "Write an email that gets a busy VP to say yes to a 15-minute call."
 2. **Explain *why* a constraint exists.** Models generalize better from reasons than from bare rules.
 3. **Give the audience.** "Explain to a 12-year-old" and "explain to a PhD reviewer" are different tasks.
@@ -85,7 +84,6 @@ EXAMPLES:    One or two samples of "good" (optional but powerful)
 12. **Verify facts.** Ask for sources, uncertainty levels, and "what would change your mind".
 
 ### Universal power-ups (append to any prompt)
-
 ```text
 Before answering, ask me any clarifying questions you need. Ask them all at once.
 ```
@@ -1843,11 +1841,12 @@ Run these in sequence in the same chat. Each step uses the previous output.
 
 ## 🤝 Contributing
 
-Contributions are what make this library the best on GitHub. Have a prompt that consistently gets great results?
+Have a prompt that consistently gets great results?
 
 1. Fork the repo
-2. Add your prompt to the right category in `README.md`, following the existing format (title + code block + `{{variables}}`)
-3. Open a pull request with a one-line description of what the prompt does and which model(s) you tested it on
+2. Add a file to the right folder in [`prompts/`](prompts/), following the format of the other files (frontmatter + code block + `{{variables}}`)
+3. Run `python scripts/build.py` to regenerate `README.md` and `prompts.json` (don't edit `README.md` by hand)
+4. Open a pull request with a one-line description of what the prompt does and which model(s) you tested it on
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: prompts must be original, specific, tested, and free of jailbreaks.
 
