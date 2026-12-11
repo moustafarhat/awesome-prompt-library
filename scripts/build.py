@@ -149,7 +149,7 @@ def render_json(sections: list[dict]) -> str:
                 "title": it["meta"]["title"],
                 "category": s["meta"]["title"],
                 "prompt": prompt,
-                "variables": sorted(set(re.findall(r"\{\{([^}]+)\}\}", prompt))),
+                "variables": sorted(v for v in set(re.findall(r"\{\{([^}]+)\}\}", prompt)) if v.strip().lower() not in ("variable", "variables")),
                 "path": rel(it["path"]),
             })
     return json.dumps(out, ensure_ascii=False, indent=2) + "\n"

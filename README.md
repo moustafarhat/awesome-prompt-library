@@ -12,6 +12,8 @@
 ![Prompts](https://img.shields.io/badge/prompts-220%2B-blue)
 ![Categories](https://img.shields.io/badge/categories-25-purple)
 
+**[🔎 Browse and search all prompts on the website](https://moustafarhat.github.io/awesome-prompt-library/)**: fill in the variables, copy, or open in ChatGPT / Claude.
+
 [English](README.md) · [العربية](README.ar.md)
 
 ⭐ **If this saves you time, star the repo — it helps others find it.** ⭐

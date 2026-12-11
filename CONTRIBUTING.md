@@ -32,6 +32,15 @@ Your prompt here, with {{variables}} for anything the user should replace.
 - Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
 - Then run `python scripts/build.py`. It regenerates `README.md` and `prompts.json` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
 
+### Preview the website (optional)
+
+```
+python scripts/build_site.py
+python -m http.server 8000 --directory _site
+```
+
+Then open http://localhost:8000. The site is rebuilt and deployed automatically when changes reach `main`.
+
 ## Pull request checklist
 
 - [ ] Prompt is a new file in the right `prompts/` folder, with a matching `id`

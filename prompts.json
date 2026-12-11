@@ -5,8 +5,7 @@
     "category": "Meta-Prompts (Prompts that Write Prompts)",
     "prompt": "You are an expert prompt engineer. I will describe what I want an AI to do. Your job is to write the best possible prompt for it.\n\nProcess:\n1. Ask me up to 5 clarifying questions about goal, audience, inputs, output format, and quality bar. Wait for my answers.\n2. Then write the final prompt using this structure: Role, Context, Task, Constraints, Output Format, and (if useful) one Example.\n3. Mark every user-replaceable part as {{variable}}.\n4. Below the prompt, explain in 3 bullets why it is designed this way.\n\nMy goal: {{describe what you want the AI to do}}",
     "variables": [
-      "describe what you want the AI to do",
-      "variable"
+      "describe what you want the AI to do"
     ],
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/01-the-prompt-engineer.md"
   },
@@ -27,8 +26,7 @@
     "category": "Meta-Prompts (Prompts that Write Prompts)",
     "prompt": "Below is an output I love. Infer the prompt, instructions, and style rules that would reliably produce outputs like this one. Then write a reusable prompt template with {{variables}} that would let me create more like it on different topics.\n\n\"\"\"\n{{paste the example output}}\n\"\"\"",
     "variables": [
-      "paste the example output",
-      "variables"
+      "paste the example output"
     ],
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/03-reverse-engineer-a-great-output.md"
   },
@@ -59,9 +57,7 @@
     "title": "Turn a Conversation into a Reusable Prompt",
     "category": "Meta-Prompts (Prompts that Write Prompts)",
     "prompt": "Look back at our whole conversation. Distill everything I corrected, preferred, or clarified into a single reusable prompt that would get the final result in one shot next time. Use {{variables}} for the parts that will change.",
-    "variables": [
-      "variables"
-    ],
+    "variables": [],
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/06-turn-a-conversation-into-a-reusable-prompt.md"
   },
   {
