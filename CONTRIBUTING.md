@@ -15,20 +15,27 @@ A prompt gets accepted if it is:
 
 ## Format
 
-Add your prompt under the correct category in `README.md`, numbered after the last prompt in that section:
+Each prompt is one Markdown file in the folder of its category, for example `prompts/07-marketing-seo/`. Name it with the next number in that folder and a short slug, e.g. `12-your-prompt-title.md`:
 
 ````markdown
-### 7.12 Your Prompt Title
+---
+id: "7.12"
+title: "Your Prompt Title"
+---
+
 ```text
 Your prompt here, with {{variables}} for anything the user should replace.
 ```
 ````
 
-Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
+- `id` is the category number plus the file's position in the folder. The build checks that they match, so to move a prompt, rename the files.
+- Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
+- Then run `python scripts/build.py`. It regenerates `README.md` and `prompts.json` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
 
 ## Pull request checklist
 
-- [ ] Prompt is in the right category and correctly numbered
+- [ ] Prompt is a new file in the right `prompts/` folder, with a matching `id`
+- [ ] I ran `python scripts/build.py` and committed `README.md` and `prompts.json`
 - [ ] Uses `{{variables}}` for user inputs
 - [ ] I tested it on: (model names)
 - [ ] It isn't a duplicate

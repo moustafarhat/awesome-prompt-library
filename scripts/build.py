@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Build README.md and prompts.json from the files in prompts/. Standard library only.
+
+    python scripts/build.py           # write README.md and prompts.json
+    python scripts/build.py --check   # exit 1 if they are out of date or a prompt file is invalid
+
+Layout:
+    templates/header.md                 everything above the table of contents
+    templates/footer.md                 everything after the last section
+    prompts/<NN-category>/_category.md  section heading (frontmatter) + intro text
+    prompts/<NN-category>/<NN-slug>.md  one prompt: frontmatter (id, title) + body
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPTS = ROOT / "prompts"
+TEMPLATES = ROOT / "templates"
+SEPARATOR = "\n\n---\n\n"
+
+
+# ---------- tiny frontmatter reader/writer (keys are flat; values are JSON or bare strings) ----------
+
+def read_doc(path: Path) -> tuple[dict, str]:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if not text.startswith("---\n"):
+        raise ValueError(f"{rel(path)}: missing frontmatter")
+    end = text.index("\n---\n", 4)
+    meta: dict = {}
+    for line in text[4:end].split("\n"):
+        if not line.strip():
+            continue
+        key, _, value = line.partition(":")
+        value = value.strip()
+        meta[key.strip()] = json.loads(value) if value[:1] in '"[{' or value in ("true", "false", "null") or re.fullmatch(r"-?\d+", value) else value
+    body = text[end + 5:]
+    return meta, body.strip("\n")
+
+
+def write_doc(path: Path, meta: dict, body: str) -> None:
+    lines = ["---"] + [f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items()] + ["---", "", body.strip("\n"), ""]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+
+def rel(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+# ---------- GitHub heading anchors ----------
+
+def github_anchor(heading: str) -> str:
+    """Same rule GitHub uses: lowercase, drop punctuation and emoji, spaces become hyphens."""
+    s = heading.strip().lower()
+    s = re.sub(r"[^\w\- ]", "", s, flags=re.UNICODE)
+    return s.replace(" ", "-")
+
+
+# ---------- load ----------
+
+def load() -> list[dict]:
+    sections = []
+    for folder in sorted(p for p in PROMPTS.iterdir() if p.is_dir()):
+        meta, intro = read_doc(folder / "_category.md")
+        items = []
+        for f in sorted(p for p in folder.glob("*.md") if p.name != "_category.md"):
+            m, body = read_doc(f)
+            items.append({"meta": m, "body": body, "path": f})
+        sections.append({"meta": meta, "intro": intro, "items": items, "path": folder})
+    return sections
+
+
+def validate(sections: list[dict]) -> list[str]:
+    errors, ids = [], set()
+    for s in sections:
+        m = s["meta"]
+        if "heading" not in m:
+            errors.append(f"{rel(s['path'])}/_category.md: missing 'heading'")
+        for i, it in enumerate(s["items"], 1):
+            where = rel(it["path"])
+            if not it["meta"].get("title"):
+                errors.append(f"{where}: missing 'title'")
+            pid = it["meta"].get("id")
+            if pid is None:
+                continue  # guide text (cheat sheet, chains) has no id
+            if pid in ids:
+                errors.append(f"{where}: duplicate id {pid}")
+            ids.add(pid)
+            want = f"{m.get('number')}.{i}"
+            if pid != want:
+                errors.append(f"{where}: id is {pid}, expected {want} from its position (rename files to reorder)")
+            if "```" not in it["body"]:
+                errors.append(f"{where}: no code block with the prompt")
+    return errors
+
+
+# ---------- render ----------
+
+def render_toc(sections: list[dict]) -> str:
+    entries = [s["meta"] for s in sections if s["meta"].get("toc", True)]
+    half = (len(entries) + 1) // 2
+    rows = ["## 📚 Table of Contents", "", "| # | Category | # | Category |", "|---|---|---|---|"]
+    for i in range(half):
+        cells = []
+        for e in (entries[i], entries[i + half] if i + half < len(entries) else None):
+            if e:
+                cells += [str(e["number"]), f"[{e['title']}](#{github_anchor(e['heading'])})"]
+            else:
+                cells += ["", ""]
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+def render_section(s: dict) -> str:
+    parts = [f"## {s['meta']['heading']}"]
+    if s["intro"]:
+        parts.append(s["intro"])
+    for it in s["items"]:
+        pid, title = it["meta"].get("id"), it["meta"]["title"]
+        parts.append(f"### {pid + ' ' if pid else ''}{title}\n{it['body']}")
+    return "\n\n".join(parts)
+
+
+def render_readme(sections: list[dict]) -> str:
+    header = (TEMPLATES / "header.md").read_text(encoding="utf-8").strip("\n")
+    footer = (TEMPLATES / "footer.md").read_text(encoding="utf-8").strip("\n")
+    blocks = [header, render_toc(sections)] + [render_section(s) for s in sections] + [footer]
+    return SEPARATOR.join(blocks) + "\n"
+
+
+def first_code_block(body: str) -> str:
+    m = re.search(r"```[^\n]*\n(.*?)\n```", body, re.S)
+    return m.group(1) if m else ""
+
+
+def render_json(sections: list[dict]) -> str:
+    out = []
+    for s in sections:
+        for it in s["items"]:
+            if it["meta"].get("id") is None:
+                continue
+            prompt = first_code_block(it["body"])
+            out.append({
+                "id": it["meta"]["id"],
+                "title": it["meta"]["title"],
+                "category": s["meta"]["title"],
+                "prompt": prompt,
+                "variables": sorted(set(re.findall(r"\{\{([^}]+)\}\}", prompt))),
+                "path": rel(it["path"]),
+            })
+    return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
+
+
+def main() -> int:
+    check = "--check" in sys.argv[1:]
+    sections = load()
+    errors = validate(sections)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    outputs = {ROOT / "README.md": render_readme(sections), ROOT / "prompts.json": render_json(sections)}
+    stale = []
+    for path, content in outputs.items():
+        current = path.read_text(encoding="utf-8").replace("\r\n", "\n") if path.exists() else None
+        if current != content:
+            if check:
+                stale.append(path.name)
+            else:
+                path.write_text(content, encoding="utf-8", newline="\n")
+    if stale:
+        print(f"Out of date: {', '.join(stale)}. Run: python scripts/build.py", file=sys.stderr)
+        return 1
+    count = sum(1 for s in sections for it in s["items"] if it["meta"].get("id") is not None)
+    print(f"{'Checked' if check else 'Built'}: {count} prompts in {sum(1 for s in sections if s["meta"].get("toc", True))} sections")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
