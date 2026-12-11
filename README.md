@@ -1908,7 +1908,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: pro
 Thank you to everyone who added a prompt, translated, or improved the library. [Join them](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml): you'll be listed here.
 
 <table>
-  <tr><td align="center" valign="top" width="14%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=100" width="72" alt="@flaviomartil"><br><sub><b>@flaviomartil</b></sub></a><br><span title="1 prompt">📝</span> <span title="1 translation">🌍</span></td></tr>
+  <tr><td align="center" valign="top" width="14%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=100" width="72" alt="@flaviomartil"><br><sub><b>@flaviomartil</b></sub></a><br><span title="1 prompt">📝</span> <span title="1 translation">🌍</span> <span title="1 example">💡</span></td></tr>
 </table>
 
 📝 prompts · 🌍 translations · 💡 examples · 🛠️ code changes · 📖 docs changes · 👀 reviews · 🤔 ideas
