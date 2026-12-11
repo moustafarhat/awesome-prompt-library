@@ -11,5 +11,6 @@
 - [ ] Prompt is a new file in the right `prompts/` folder, with `id` and `title` in its frontmatter
 - [ ] I ran `python scripts/build.py` and committed the updated `README.md` and `prompts.json`
 - [ ] Uses `{{variables}}` for user inputs
+- [ ] (Optional) `author: "my-github-username"` in the frontmatter to be credited
 - [ ] Not a duplicate of an existing prompt
 - [ ] No jailbreaks or harmful content

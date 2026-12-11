@@ -1843,7 +1843,11 @@ Run these in sequence in the same chat. Each step uses the previous output.
 
 ## 🤝 Contributing
 
-Have a prompt that consistently gets great results?
+Have a prompt that consistently gets great results? There are two ways to add it, and both credit you by name on the website and in this README.
+
+**No git needed:** fill in the **[Submit a prompt](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml)** form. Once a maintainer approves it, a pull request with your prompt is opened for you, with you as the commit author.
+
+**With git:**
 
 1. Fork the repo
 2. Add a file to the right folder in [`prompts/`](prompts/), following the format of the other files (frontmatter + code block + `{{variables}}`)
@@ -1851,6 +1855,14 @@ Have a prompt that consistently gets great results?
 4. Open a pull request with a one-line description of what the prompt does and which model(s) you tested it on
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: prompts must be original, specific, tested, and free of jailbreaks.
+
+---
+
+## 💜 Contributors
+
+Everyone who added or improved a prompt. [Join them](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml).
+
+[![Contributors](https://contrib.rocks/image?repo=moustafarhat/awesome-prompt-library)](https://github.com/moustafarhat/awesome-prompt-library/graphs/contributors)
 
 ---
 

@@ -1,0 +1,97 @@
+name: Prompt from issue
+
+# A maintainer adds the "approved" label to a "Submit a prompt" issue.
+# This turns the issue into a prompt file and opens a pull request whose commit
+# is authored by the person who opened the issue, so they count as a contributor.
+# Issue text only ever reaches scripts through environment variables, never the shell.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: prompt-from-issue-${{ github.event.issue.number }}
+
+jobs:
+  open-pr:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'prompt-submission')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Turn the issue into a prompt file
+        id: make
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          if python scripts/issue_to_prompt.py > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/error.txt"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain what needs fixing
+        if: steps.make.outputs.ok == 'false'
+        run: |
+          {
+            echo "Thanks for the submission! It couldn't be turned into a pull request yet:"
+            echo
+            sed 's/^/> /' "$RUNNER_TEMP/error.txt"
+            echo
+            echo "Please edit the issue to fix this. A maintainer will then add the \`approved\` label again."
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/comment.md"
+          gh issue edit "$NUMBER" --remove-label approved
+          exit 1
+
+      - name: Build, commit as the submitter, open the pull request
+        if: steps.make.outputs.ok == 'true'
+        env:
+          AUTHOR: ${{ github.event.issue.user.login }}
+          AUTHOR_ID: ${{ github.event.issue.user.id }}
+        run: |
+          python scripts/build.py
+          python scripts/build.py --check
+          ID=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$RUNNER_TEMP/result.json")
+          TITLE=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUNNER_TEMP/result.json")
+          FILE=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['path'])" "$RUNNER_TEMP/result.json")
+          BRANCH="prompt/issue-$NUMBER"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add prompts README.md prompts.json
+          git commit --author="$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>" \
+            -m "Add prompt $ID: $TITLE" -m "Submitted in #$NUMBER by @$AUTHOR."
+          git push --force -u origin "$BRANCH"
+
+          {
+            echo "Adds prompt **$ID $TITLE** from #$NUMBER, submitted by @$AUTHOR."
+            echo
+            echo "- File: \`$FILE\`"
+            echo "- \`README.md\` and \`prompts.json\` regenerated, \`build.py --check\` passed."
+            echo
+            echo "Closes #$NUMBER"
+            echo
+            echo "Merge with **Create a merge commit** (not squash) so @$AUTHOR stays the commit author and shows up as a contributor."
+          } > "$RUNNER_TEMP/pr.md"
+
+          if gh pr view "$BRANCH" --json url -q .url > "$RUNNER_TEMP/pr-url.txt" 2>/dev/null; then
+            echo "Pull request already exists, branch updated."
+          else
+            gh pr create --base main --head "$BRANCH" --title "Add prompt $ID: $TITLE" --body-file "$RUNNER_TEMP/pr.md" > "$RUNNER_TEMP/pr-url.txt"
+          fi
+          gh issue comment "$NUMBER" --body "Thanks @$AUTHOR! Your prompt is ready for review in $(cat "$RUNNER_TEMP/pr-url.txt"). Once it's merged it appears on the website with your name."

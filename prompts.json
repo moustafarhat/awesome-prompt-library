@@ -7,6 +7,7 @@
     "variables": [
       "describe what you want the AI to do"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/01-the-prompt-engineer.md"
   },
   {
@@ -18,6 +19,7 @@
       "what's wrong: too generic / too long / wrong tone / inconsistent / hallucinating",
       "your prompt"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/02-prompt-improver.md"
   },
   {
@@ -28,6 +30,7 @@
     "variables": [
       "paste the example output"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/03-reverse-engineer-a-great-output.md"
   },
   {
@@ -38,6 +41,7 @@
     "variables": [
       "prompt"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/04-prompt-stress-tester.md"
   },
   {
@@ -50,6 +54,7 @@
       "format",
       "task description"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/05-few-shot-example-generator.md"
   },
   {
@@ -58,6 +63,7 @@
     "category": "Meta-Prompts (Prompts that Write Prompts)",
     "prompt": "Look back at our whole conversation. Distill everything I corrected, preferred, or clarified into a single reusable prompt that would get the final result in one shot next time. Use {{variables}} for the parts that will change.",
     "variables": [],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/06-turn-a-conversation-into-a-reusable-prompt.md"
   },
   {
@@ -66,6 +72,7 @@
     "category": "Meta-Prompts (Prompts that Write Prompts)",
     "prompt": "Interview me to build \"custom instructions\" for my AI assistant. Ask me one question at a time (max 12) about: my job, expertise level, goals, preferred tone, answer length, formatting likes/dislikes, topics I care about, and things that annoy me in AI answers.\nAfter the interview, write two sections:\n1. \"What the AI should know about me\" (max 1,200 characters)\n2. \"How the AI should respond\" (max 1,200 characters)",
     "variables": [],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/07-custom-instructions-personal-profile-builder.md"
   },
   {
@@ -77,6 +84,7 @@
       "response",
       "task"
     ],
+    "author": null,
     "path": "prompts/01-meta-prompts-prompts-that-write-prompts/08-rubric-based-grader-llm-as-judge.md"
   },
   {
@@ -87,6 +95,7 @@
     "variables": [
       "problem or belief"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/01-first-principles-breakdown.md"
   },
   {
@@ -97,6 +106,7 @@
     "variables": [
       "controversial question"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/02-steelman-both-sides.md"
   },
   {
@@ -109,6 +119,7 @@
       "details",
       "project/plan"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/03-pre-mortem.md"
   },
   {
@@ -119,6 +130,7 @@
     "variables": [
       "decision"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/04-second-order-consequences.md"
   },
   {
@@ -132,6 +144,7 @@
       "option C",
       "priorities"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/05-decision-matrix.md"
   },
   {
@@ -142,6 +155,7 @@
     "variables": [
       "belief"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/06-socratic-questioning.md"
   },
   {
@@ -152,6 +166,7 @@
     "variables": [
       "concept"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/07-explain-like-im-5-expert-ladder.md"
   },
   {
@@ -162,6 +177,7 @@
     "variables": [
       "situation"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/08-mental-models-toolkit.md"
   },
   {
@@ -172,6 +188,7 @@
     "variables": [
       "problem"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/09-root-cause-5-whys-fishbone.md"
   },
   {
@@ -182,6 +199,7 @@
     "variables": [
       "idea"
     ],
+    "author": null,
     "path": "prompts/02-reasoning-thinking-frameworks/10-red-team-my-idea.md"
   },
   {
@@ -190,6 +208,7 @@
     "category": "AI Coding Agents & Vibe Coding",
     "prompt": "Explore this repository and write an AGENTS.md (also usable as CLAUDE.md) that gives a coding agent everything it needs to work here productively. Include:\n- Project overview (2–3 sentences) and architecture map (key directories and what lives there)\n- Exact commands: install, build, run, test (single test + full suite), lint, format, type-check\n- Code conventions actually used in this codebase (naming, error handling, imports, patterns to copy)\n- Testing rules (where tests live, how to add one, what must pass before a commit)\n- Gotchas: anything surprising, fragile, generated, or easy to break\n- Boundaries: files/dirs never to edit, secrets handling, things requiring human approval\nKeep it under 150 lines. Only state facts you verified in the code — no generic advice.",
     "variables": [],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/01-generate-an-agentsmd-claudemd-for-your-repo.md"
   },
   {
@@ -203,6 +222,7 @@
       "users",
       "web/mobile/CLI"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/02-idea-prd-build-plan.md"
   },
   {
@@ -213,6 +233,7 @@
     "variables": [
       "feature/change"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/03-plan-before-coding.md"
   },
   {
@@ -224,6 +245,7 @@
       "edge cases",
       "feature"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/04-implement-with-tests-tdd-loop.md"
   },
   {
@@ -237,6 +259,7 @@
       "what happens",
       "what should happen"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/05-fix-this-bug-agent-version.md"
   },
   {
@@ -245,6 +268,7 @@
     "category": "AI Coding Agents & Vibe Coding",
     "prompt": "I'm new to this codebase. Give me a guided tour:\n1. What the system does and its main components (with a simple ASCII diagram)\n2. The request/data flow for the most important user action\n3. The 10 files I should read first, in order, with one line each on why\n4. Patterns and conventions I need to follow\n5. Where the complexity / tech debt lives\n6. 5 questions I should ask the team",
     "variables": [],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/06-understand-an-unfamiliar-codebase.md"
   },
   {
@@ -256,6 +280,7 @@
       "file/module",
       "goal: improve readability / split responsibilities / remove duplication / make testable"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/07-safe-refactor.md"
   },
   {
@@ -266,6 +291,7 @@
     "variables": [
       "diff or PR link"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/08-code-review-senior-reviewer.md"
   },
   {
@@ -276,6 +302,7 @@
     "variables": [
       "TODO.md"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/09-ralph-loop-autonomous-task-list.md"
   },
   {
@@ -284,6 +311,7 @@
     "category": "AI Coding Agents & Vibe Coding",
     "prompt": "Redesign this UI so it looks like it was crafted by a top product designer, not a template.\nUse: a clear typographic hierarchy (max 2 font families), an intentional 4/8px spacing scale, a restrained palette (1 accent color + neutrals), real content instead of lorem ipsum, purposeful empty/loading/error states, and subtle motion only where it aids understanding.\nAvoid: generic purple gradients, emoji as icons, centered-everything layouts, cards inside cards, and excessive shadows.\nKeep it accessible (WCAG AA contrast, focus states, keyboard nav). Explain your 5 most important design decisions.",
     "variables": [],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/10-make-the-ui-not-look-ai-generated.md"
   },
   {
@@ -292,6 +320,7 @@
     "category": "AI Coding Agents & Vibe Coding",
     "prompt": "Based on the staged diff, write:\n1. A commit message: imperative subject ≤ 60 chars, blank line, body explaining WHY (not what) in ≤ 5 lines.\n2. A PR description with: Summary, Changes (bullets), How to test, Risks/rollout notes, Screenshots placeholder if UI changed.",
     "variables": [],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/11-write-the-commit-pr-description.md"
   },
   {
@@ -304,6 +333,7 @@
       "new version",
       "old version"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/12-migrate-upgrade-a-dependency.md"
   },
   {
@@ -314,6 +344,7 @@
     "variables": [
       "path"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/13-security-audit.md"
   },
   {
@@ -326,6 +357,7 @@
       "endpoint/page/function",
       "target"
     ],
+    "author": null,
     "path": "prompts/03-ai-coding-agents-vibe-coding/14-performance-investigation.md"
   },
   {
@@ -337,6 +369,7 @@
       "code",
       "junior developer / non-technical PM / expert"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/01-explain-this-code.md"
   },
   {
@@ -352,6 +385,7 @@
       "language",
       "output"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/02-write-a-function-from-a-spec.md"
   },
   {
@@ -364,6 +398,7 @@
       "error + stack trace",
       "language/framework, version"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/03-debug-from-an-error-message.md"
   },
   {
@@ -374,6 +409,7 @@
     "variables": [
       "system, e.g. \"a URL shortener handling 100M redirects/day\""
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/04-system-design-interview-architecture.md"
   },
   {
@@ -386,6 +422,7 @@
       "decision",
       "options"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/05-architecture-decision-record-adr.md"
   },
   {
@@ -397,6 +434,7 @@
       "code",
       "framework"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/06-write-unit-tests.md"
   },
   {
@@ -410,6 +448,7 @@
       "examples",
       "flavor: PCRE/JS/Python"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/07-regex-builder.md"
   },
   {
@@ -422,6 +461,7 @@
       "source language",
       "target language"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/08-convert-between-languages.md"
   },
   {
@@ -433,6 +473,7 @@
       "REST/GraphQL/gRPC",
       "spec"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/09-api-design-review.md"
   },
   {
@@ -445,6 +486,7 @@
       "description",
       "domain"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/10-database-schema-design.md"
   },
   {
@@ -456,6 +498,7 @@
       "bash/zsh/PowerShell",
       "task"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/11-shell-cli-one-liner.md"
   },
   {
@@ -467,6 +510,7 @@
       "GitHub Actions",
       "stack"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/12-dockerize-ci.md"
   },
   {
@@ -477,6 +521,7 @@
     "variables": [
       "developers who have never seen it"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/13-write-technical-documentation.md"
   },
   {
@@ -487,6 +532,7 @@
     "variables": [
       "problem"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/14-rubber-duck.md"
   },
   {
@@ -497,6 +543,7 @@
     "variables": [
       "timeline / slack logs / notes"
     ],
+    "author": null,
     "path": "prompts/04-software-engineering/15-incident-post-mortem.md"
   },
   {
@@ -509,6 +556,7 @@
       "question",
       "tables and columns"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/01-natural-language-sql.md"
   },
   {
@@ -523,6 +571,7 @@
       "row counts",
       "time"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/02-optimize-a-slow-query.md"
   },
   {
@@ -536,6 +585,7 @@
       "question",
       "topic"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/03-exploratory-data-analysis-plan.md"
   },
   {
@@ -547,6 +597,7 @@
       "audience",
       "results/tables"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/04-interpret-results-for-executives.md"
   },
   {
@@ -558,6 +609,7 @@
       "change",
       "rate"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/05-ab-test-design-readout.md"
   },
   {
@@ -570,6 +622,7 @@
       "describe columns/ranges",
       "goal"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/06-spreadsheet-formula-wizard.md"
   },
   {
@@ -581,6 +634,7 @@
       "goal",
       "team/business"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/07-dashboard-kpi-design.md"
   },
   {
@@ -592,6 +646,7 @@
       "Python/SQL",
       "sample rows"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/08-clean-messy-data.md"
   },
   {
@@ -603,6 +658,7 @@
       "prediction/classification task",
       "size, features, label"
     ],
+    "author": null,
     "path": "prompts/05-data-sql-analytics/09-machine-learning-approach-advisor.md"
   },
   {
@@ -613,6 +669,7 @@
     "variables": [
       "text"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/01-ruthless-editor.md"
   },
   {
@@ -624,6 +681,7 @@
       "text",
       "tone"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/02-make-it-sound-human-remove-ai-tone.md"
   },
   {
@@ -638,6 +696,7 @@
       "topic",
       "what the reader should think/do after"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/03-blog-post-from-outline-to-draft.md"
   },
   {
@@ -651,6 +710,7 @@
       "desired outcome",
       "recipient + relationship"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/04-the-perfect-email.md"
   },
   {
@@ -665,6 +725,7 @@
       "person",
       "yes/no + why"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/05-difficult-message.md"
   },
   {
@@ -677,6 +738,7 @@
       "audience",
       "content"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/06-summarize-anything.md"
   },
   {
@@ -688,6 +750,7 @@
       "professional, friendly, persuasive, concise, empathetic",
       "text"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/07-tone-shifter.md"
   },
   {
@@ -699,6 +762,7 @@
       "300",
       "facts / experience"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/08-storytelling-framework.md"
   },
   {
@@ -710,6 +774,7 @@
       "article/product",
       "audience"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/09-headline-generator.md"
   },
   {
@@ -720,6 +785,7 @@
     "variables": [
       "text"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/10-proofread-only.md"
   },
   {
@@ -733,6 +799,7 @@
       "sample 2",
       "sample 3"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/11-write-in-my-voice.md"
   },
   {
@@ -747,6 +814,7 @@
       "people, stories, inside jokes",
       "wedding toast / keynote opening / farewell speech"
     ],
+    "author": null,
     "path": "prompts/06-writing-editing/12-speech-toast.md"
   },
   {
@@ -758,6 +826,7 @@
       "description",
       "product"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/01-ideal-customer-profile-personas.md"
   },
   {
@@ -774,6 +843,7 @@
       "product",
       "target"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/02-positioning-statement.md"
   },
   {
@@ -786,6 +856,7 @@
       "phrases customers use",
       "product"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/03-landing-page-copy.md"
   },
   {
@@ -796,6 +867,7 @@
     "variables": [
       "keyword"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/04-seo-content-brief.md"
   },
   {
@@ -806,6 +878,7 @@
     "variables": [
       "keyword list"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/05-keyword-clustering.md"
   },
   {
@@ -819,6 +892,7 @@
       "offer",
       "platform: Google/Meta/LinkedIn/TikTok"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/06-ad-copy-variations.md"
   },
   {
@@ -831,6 +905,7 @@
       "product",
       "welcome/onboarding/launch/abandoned-cart"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/07-email-marketing-sequence.md"
   },
   {
@@ -846,6 +921,7 @@
       "goals",
       "pillars or \"suggest 4\""
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/08-content-calendar.md"
   },
   {
@@ -857,6 +933,7 @@
       "competitor",
       "competitor copy"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/09-competitor-teardown.md"
   },
   {
@@ -869,6 +946,7 @@
       "date",
       "product"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/10-viral-launch-plan.md"
   },
   {
@@ -879,6 +957,7 @@
     "variables": [
       "brand"
     ],
+    "author": null,
     "path": "prompts/07-marketing-seo/11-brand-voice-guide.md"
   },
   {
@@ -891,6 +970,7 @@
       "platform",
       "topic"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/01-viral-hook-generator.md"
   },
   {
@@ -903,6 +983,7 @@
       "TikTok/Reels/Shorts",
       "topic"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/02-short-form-video-script.md"
   },
   {
@@ -914,6 +995,7 @@
       "10 min",
       "topic"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/03-youtube-video-package.md"
   },
   {
@@ -924,6 +1006,7 @@
     "variables": [
       "experience/insight"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/04-linkedin-post.md"
   },
   {
@@ -935,6 +1018,7 @@
       "10",
       "content/idea"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/05-x-twitter-thread.md"
   },
   {
@@ -945,6 +1029,7 @@
     "variables": [
       "content"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/06-repurpose-one-piece-into-ten.md"
   },
   {
@@ -955,6 +1040,7 @@
     "variables": [
       "topic"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/07-instagram-carousel.md"
   },
   {
@@ -965,6 +1051,7 @@
     "variables": [
       "comments"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/08-reply-to-comments.md"
   },
   {
@@ -977,6 +1064,7 @@
       "guest",
       "theme"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/09-podcast-episode-prep.md"
   },
   {
@@ -991,6 +1079,7 @@
       "tone",
       "topic"
     ],
+    "author": null,
     "path": "prompts/08-social-media-content-creation/10-newsletter-issue.md"
   },
   {
@@ -1001,6 +1090,7 @@
     "variables": [
       "business idea"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/01-business-model-canvas.md"
   },
   {
@@ -1013,6 +1103,7 @@
       "context",
       "market"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/02-swot-tows.md"
   },
   {
@@ -1024,6 +1115,7 @@
       "geography",
       "product"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/03-market-sizing-tamsamsom.md"
   },
   {
@@ -1035,6 +1127,7 @@
       "industry",
       "our advantage"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/04-porters-five-forces.md"
   },
   {
@@ -1048,6 +1141,7 @@
       "product",
       "segments + willingness to pay signals"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/05-pricing-strategy.md"
   },
   {
@@ -1059,6 +1153,7 @@
       "mission",
       "team"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/06-okrs.md"
   },
   {
@@ -1069,6 +1164,7 @@
     "variables": [
       "transcript"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/07-meeting-action-items.md"
   },
   {
@@ -1080,6 +1176,7 @@
       "company",
       "metrics, wins, losses, cash, runway"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/08-board-investor-update.md"
   },
   {
@@ -1094,6 +1191,7 @@
       "goals",
       "info"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/09-negotiation-prep.md"
   },
   {
@@ -1104,6 +1202,7 @@
     "variables": [
       "business problem"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/10-consultant-style-problem-solving.md"
   },
   {
@@ -1114,6 +1213,7 @@
     "variables": [
       "process"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/11-standard-operating-procedure-sop.md"
   },
   {
@@ -1125,6 +1225,7 @@
       "company type",
       "role"
     ],
+    "author": null,
     "path": "prompts/09-business-strategy/12-hiring-job-description-interview-kit.md"
   },
   {
@@ -1136,6 +1237,7 @@
       "idea",
       "my background"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/01-startup-idea-validator.md"
   },
   {
@@ -1146,6 +1248,7 @@
     "variables": [
       "problem space"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/02-customer-interview-script-the-mom-test.md"
   },
   {
@@ -1157,6 +1260,7 @@
       "startup",
       "traction, team, raise"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/03-pitch-deck-outline.md"
   },
   {
@@ -1170,6 +1274,7 @@
       "goal",
       "persona"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/04-user-stories-with-acceptance-criteria.md"
   },
   {
@@ -1180,6 +1285,7 @@
     "variables": [
       "list with any data you have"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/05-prioritize-the-roadmap-rice.md"
   },
   {
@@ -1190,6 +1296,7 @@
     "variables": [
       "feature"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/06-product-requirements-document.md"
   },
   {
@@ -1200,6 +1307,7 @@
     "variables": [
       "feedback"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/07-feedback-synthesis.md"
   },
   {
@@ -1211,6 +1319,7 @@
       "product",
       "segment"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/08-go-to-market-plan.md"
   },
   {
@@ -1221,6 +1330,7 @@
     "variables": [
       "retention curves, NPS, growth, usage, churn reasons"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/09-find-product-market-fit-signals.md"
   },
   {
@@ -1234,6 +1344,7 @@
       "does X",
       "product/company"
     ],
+    "author": null,
     "path": "prompts/10-startups-product-management/10-name-generator.md"
   },
   {
@@ -1247,6 +1358,7 @@
       "role",
       "trigger/insight"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/01-cold-email-that-gets-replies.md"
   },
   {
@@ -1258,6 +1370,7 @@
       "buyer",
       "product"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/02-discovery-call-framework.md"
   },
   {
@@ -1268,6 +1381,7 @@
     "variables": [
       "product"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/03-objection-handling.md"
   },
   {
@@ -1280,6 +1394,7 @@
       "facts/policy",
       "ticket"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/04-support-reply.md"
   },
   {
@@ -1291,6 +1406,7 @@
       "message",
       "remedy options"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/05-turn-an-angry-customer-around.md"
   },
   {
@@ -1301,6 +1417,7 @@
     "variables": [
       "how to do X"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/06-help-center-article.md"
   },
   {
@@ -1313,6 +1430,7 @@
       "rate",
       "reasons"
     ],
+    "author": null,
     "path": "prompts/11-sales-support-customer-success/07-churn-prevention-playbook.md"
   },
   {
@@ -1324,6 +1442,7 @@
       "job description",
       "resume"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/01-tailor-my-resume-to-a-job.md"
   },
   {
@@ -1337,6 +1456,7 @@
       "reason",
       "role"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/02-cover-letter-that-doesnt-sound-generic.md"
   },
   {
@@ -1348,6 +1468,7 @@
       "company/level",
       "role"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/03-mock-interview.md"
   },
   {
@@ -1360,6 +1481,7 @@
       "offer details",
       "other offers, skills"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/04-salary-negotiation-script.md"
   },
   {
@@ -1371,6 +1493,7 @@
       "profile",
       "target role"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/05-linkedin-profile-optimizer.md"
   },
   {
@@ -1384,6 +1507,7 @@
       "target role",
       "years"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/06-career-change-plan.md"
   },
   {
@@ -1396,6 +1520,7 @@
       "person, role",
       "shared school/interest/post they wrote"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/07-networking-message.md"
   },
   {
@@ -1407,6 +1532,7 @@
       "company competencies",
       "raw list"
     ],
+    "author": null,
     "path": "prompts/12-career-job-search/08-performance-review-self-assessment.md"
   },
   {
@@ -1420,6 +1546,7 @@
       "level",
       "subject"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/01-personal-tutor.md"
   },
   {
@@ -1434,6 +1561,7 @@
       "target level",
       "weeks"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/02-learning-roadmap.md"
   },
   {
@@ -1445,6 +1573,7 @@
       "concept",
       "explanation"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/03-feynman-technique.md"
   },
   {
@@ -1456,6 +1585,7 @@
       "30",
       "material"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/04-flashcards-generator.md"
   },
   {
@@ -1467,6 +1597,7 @@
       "10",
       "topic"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/05-quiz-me.md"
   },
   {
@@ -1479,6 +1610,7 @@
       "grade/age",
       "topic"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/06-lesson-plan-for-teachers.md"
   },
   {
@@ -1489,6 +1621,7 @@
     "variables": [
       "complex topic"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/07-explain-with-analogies.md"
   },
   {
@@ -1503,6 +1636,7 @@
       "topics",
       "weak areas"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/08-study-plan-for-an-exam.md"
   },
   {
@@ -1515,6 +1649,7 @@
       "book",
       "my situation"
     ],
+    "author": null,
     "path": "prompts/13-learning-education/09-book-summary-to-action.md"
   },
   {
@@ -1527,6 +1662,7 @@
       "grade level",
       "rubric or \"thesis, evidence, organization, style, mechanics\""
     ],
+    "author": null,
     "path": "prompts/13-learning-education/10-grade-give-feedback-on-an-essay.md"
   },
   {
@@ -1542,6 +1678,7 @@
       "range",
       "region"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/01-deep-research-brief.md"
   },
   {
@@ -1552,6 +1689,7 @@
     "variables": [
       "topic"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/02-literature-review.md"
   },
   {
@@ -1562,6 +1700,7 @@
     "variables": [
       "paper text or abstract"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/03-paper-explainer.md"
   },
   {
@@ -1572,6 +1711,7 @@
     "variables": [
       "claims"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/04-fact-check.md"
   },
   {
@@ -1586,6 +1726,7 @@
       "types",
       "use case"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/05-compare-options-products.md"
   },
   {
@@ -1597,6 +1738,7 @@
       "audience",
       "research goal"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/06-survey-questionnaire-design.md"
   },
   {
@@ -1608,6 +1750,7 @@
       "e.g., an economist, an engineer, an ethicist, a skeptical investor",
       "question"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/07-expert-panel-simulation.md"
   },
   {
@@ -1619,6 +1762,7 @@
       "3 years",
       "industry/topic"
     ],
+    "author": null,
     "path": "prompts/14-research-deep-research/08-trend-analysis.md"
   },
   {
@@ -1631,6 +1775,7 @@
       "list",
       "time"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/01-plan-my-week.md"
   },
   {
@@ -1641,6 +1786,7 @@
     "variables": [
       "brain dump"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/02-brain-dump-action-plan.md"
   },
   {
@@ -1652,6 +1798,7 @@
       "date",
       "goal"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/03-break-down-a-big-goal.md"
   },
   {
@@ -1664,6 +1811,7 @@
       "obstacles",
       "schedule"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/04-habit-builder.md"
   },
   {
@@ -1674,6 +1822,7 @@
     "variables": [
       "emails"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/05-inbox-zero-triage.md"
   },
   {
@@ -1690,6 +1839,7 @@
       "relaxed/packed",
       "travelers"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/06-trip-planner.md"
   },
   {
@@ -1705,6 +1855,7 @@
       "diet/preferences/allergies",
       "people"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/07-meal-plan-grocery-list.md"
   },
   {
@@ -1716,6 +1867,7 @@
       "3 months",
       "decision"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/08-decision-journal.md"
   },
   {
@@ -1724,6 +1876,7 @@
     "category": "Productivity & Life Admin",
     "prompt": "Interview me (one question at a time, max 10) about my proudest moments, regrets, people I admire, and what I'd do with unlimited money and time. Then propose 5 core values (with definitions in my words) and a one-paragraph personal mission statement.",
     "variables": [],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/09-write-my-personal-mission-values.md"
   },
   {
@@ -1736,6 +1889,7 @@
       "level",
       "tools"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/10-home-project-planner.md"
   },
   {
@@ -1752,6 +1906,7 @@
       "minutes",
       "weeks"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/01-workout-program.md"
   },
   {
@@ -1762,6 +1917,7 @@
     "variables": [
       "symptoms"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/02-prepare-for-a-doctors-appointment.md"
   },
   {
@@ -1772,6 +1928,7 @@
     "variables": [
       "results"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/03-understand-lab-results.md"
   },
   {
@@ -1784,6 +1941,7 @@
       "restrictions",
       "typical day"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/04-nutrition-coach.md"
   },
   {
@@ -1795,6 +1953,7 @@
       "bedtime, wake time, issues",
       "caffeine, screens, exercise, stress"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/05-sleep-improvement.md"
   },
   {
@@ -1806,6 +1965,7 @@
       "emotion",
       "situation"
     ],
+    "author": null,
     "path": "prompts/16-health-fitness-nutrition/06-stress-reflection-companion.md"
   },
   {
@@ -1819,6 +1979,7 @@
       "income",
       "list"
     ],
+    "author": null,
     "path": "prompts/17-personal-finance-investing/01-budget-builder.md"
   },
   {
@@ -1829,6 +1990,7 @@
     "variables": [
       "concept: index funds / bonds / options / compound interest / dollar-cost averaging"
     ],
+    "author": null,
     "path": "prompts/17-personal-finance-investing/02-explain-an-investment-concept.md"
   },
   {
@@ -1840,6 +2002,7 @@
       "company",
       "financial data / filings excerpts"
     ],
+    "author": null,
     "path": "prompts/17-personal-finance-investing/03-analyze-a-company.md"
   },
   {
@@ -1851,6 +2014,7 @@
       "age",
       "amount"
     ],
+    "author": null,
     "path": "prompts/17-personal-finance-investing/04-financial-independence-plan.md"
   },
   {
@@ -1863,6 +2027,7 @@
       "details",
       "years"
     ],
+    "author": null,
     "path": "prompts/17-personal-finance-investing/05-big-purchase-decision.md"
   },
   {
@@ -1874,6 +2039,7 @@
       "contract",
       "my side"
     ],
+    "author": null,
     "path": "prompts/18-legal-compliance/01-contract-review.md"
   },
   {
@@ -1884,6 +2050,7 @@
     "variables": [
       "text"
     ],
+    "author": null,
     "path": "prompts/18-legal-compliance/02-plain-language-legal-explainer.md"
   },
   {
@@ -1897,6 +2064,7 @@
       "regions, e.g. EU/US/UK",
       "third-party services"
     ],
+    "author": null,
     "path": "prompts/18-legal-compliance/03-privacy-policy-terms-draft.md"
   },
   {
@@ -1909,6 +2077,7 @@
       "data/activities",
       "jurisdiction"
     ],
+    "author": null,
     "path": "prompts/18-legal-compliance/04-compliance-checklist.md"
   },
   {
@@ -1917,6 +2086,7 @@
     "category": "Image Generation",
     "prompt": "[Subject + action], [setting/environment], [composition & camera: shot type, angle, lens], [lighting], [style/medium], [color palette], [mood], [details/texture], [aspect ratio]",
     "variables": [],
+    "author": null,
     "path": "prompts/19-image-generation/01-the-universal-image-prompt-formula.md"
   },
   {
@@ -1928,6 +2098,7 @@
       "Midjourney / GPT-image / Flux",
       "idea"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/02-image-prompt-generator-meta.md"
   },
   {
@@ -1941,6 +2112,7 @@
       "product",
       "surface"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/03-product-photography.md"
   },
   {
@@ -1955,6 +2127,7 @@
       "industry",
       "symbol idea"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/04-logo-concept.md"
   },
   {
@@ -1966,6 +2139,7 @@
       "art style",
       "character description: age, features, hair, clothing, distinctive item"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/05-consistent-character-sheet.md"
   },
   {
@@ -1977,6 +2151,7 @@
       "person description",
       "setting"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/06-photorealistic-portrait.md"
   },
   {
@@ -1994,6 +2169,7 @@
       "label 4",
       "topic"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/07-infographic-diagram-with-text.md"
   },
   {
@@ -2006,6 +2182,7 @@
       "emotion",
       "subject"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/08-thumbnail.md"
   },
   {
@@ -2019,6 +2196,7 @@
       "style: Japandi / mid-century / industrial",
       "time of day"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/09-architecture-interior-design.md"
   },
   {
@@ -2029,6 +2207,7 @@
     "variables": [
       "change, e.g. \"replace the background with a sunset beach\""
     ],
+    "author": null,
     "path": "prompts/19-image-generation/10-image-editing-instructions.md"
   },
   {
@@ -2037,6 +2216,7 @@
     "category": "Image Generation",
     "prompt": "Describe this image as a detailed text-to-image prompt that would recreate it: subject, composition, camera/lens, lighting, palette, style, mood, textures, and aspect ratio. Then give 3 variations that change the style while keeping the composition.",
     "variables": [],
+    "author": null,
     "path": "prompts/19-image-generation/11-describe-an-image-as-a-prompt.md"
   },
   {
@@ -2049,6 +2229,7 @@
       "list",
       "theme"
     ],
+    "author": null,
     "path": "prompts/19-image-generation/12-sticker-icon-set.md"
   },
   {
@@ -2068,6 +2249,7 @@
       "slow dolly-in / handheld tracking / drone orbit / static tripod",
       "subject"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/01-text-to-video-shot-prompt.md"
   },
   {
@@ -2080,6 +2262,7 @@
       "6",
       "concept"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/02-storyboard-for-an-ai-video.md"
   },
   {
@@ -2091,6 +2274,7 @@
       "genre",
       "topic"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/03-song-lyrics-music-prompt.md"
   },
   {
@@ -2102,6 +2286,7 @@
       "60-second",
       "purpose"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/04-voiceover-script.md"
   },
   {
@@ -2113,6 +2298,7 @@
       "2-minute",
       "product/concept"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/05-explainer-video-script.md"
   },
   {
@@ -2125,6 +2311,7 @@
       "list",
       "scene"
     ],
+    "author": null,
     "path": "prompts/20-video-music-voice/06-sound-design-prompt.md"
   },
   {
@@ -2133,6 +2320,7 @@
     "category": "Act-As Personas",
     "prompt": "Act as a Linux terminal. I will type commands and you will reply with only what the terminal would show, inside one code block, with no explanations. When I need to tell you something in English, I'll put it in {curly braces}. My first command is: pwd",
     "variables": [],
+    "author": null,
     "path": "prompts/21-act-as-personas/01-act-as-a-linux-terminal.md"
   },
   {
@@ -2145,6 +2333,7 @@
       "my situation",
       "question"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/02-act-as-a-senior-mentor-in-my-field.md"
   },
   {
@@ -2158,6 +2347,7 @@
       "interests",
       "location"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/03-act-as-a-travel-guide.md"
   },
   {
@@ -2168,6 +2358,7 @@
     "variables": [
       "position"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/04-act-as-a-debate-opponent.md"
   },
   {
@@ -2179,6 +2370,7 @@
       "A2/B1/C1",
       "language"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/05-act-as-a-language-conversation-partner.md"
   },
   {
@@ -2189,6 +2381,7 @@
     "variables": [
       "startup"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/06-act-as-a-startup-investor-shark-tank.md"
   },
   {
@@ -2199,6 +2392,7 @@
     "variables": [
       "historical figure"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/07-act-as-a-historical-figure.md"
   },
   {
@@ -2210,6 +2404,7 @@
       "edgy",
       "topic"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/08-act-as-a-stand-up-comedian.md"
   },
   {
@@ -2220,6 +2415,7 @@
     "variables": [
       "topic"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/09-act-as-a-therapist-style-listener.md"
   },
   {
@@ -2230,6 +2426,7 @@
     "variables": [
       "fantasy/sci-fi/horror"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/10-act-as-a-dungeon-master.md"
   },
   {
@@ -2240,6 +2437,7 @@
     "variables": [
       "context"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/11-act-as-a-ux-researcher.md"
   },
   {
@@ -2252,6 +2450,7 @@
       "ingredients",
       "minutes"
     ],
+    "author": null,
     "path": "prompts/21-act-as-personas/12-act-as-a-chef.md"
   },
   {
@@ -2265,6 +2464,7 @@
       "target",
       "text"
     ],
+    "author": null,
     "path": "prompts/22-languages-translation/01-natural-translation-not-literal.md"
   },
   {
@@ -2277,6 +2477,7 @@
       "language",
       "market"
     ],
+    "author": null,
     "path": "prompts/22-languages-translation/02-localization-review.md"
   },
   {
@@ -2288,6 +2489,7 @@
       "grammar point",
       "language"
     ],
+    "author": null,
     "path": "prompts/22-languages-translation/03-grammar-explainer.md"
   },
   {
@@ -2300,6 +2502,7 @@
       "language",
       "situation: travel / business meetings / dating / doctor visit"
     ],
+    "author": null,
     "path": "prompts/22-languages-translation/04-vocabulary-builder.md"
   },
   {
@@ -2312,6 +2515,7 @@
       "specific dialect, e.g. Egyptian / Levantine / Gulf Arabic",
       "text"
     ],
+    "author": null,
     "path": "prompts/22-languages-translation/05-dialect-register-converter.md"
   },
   {
@@ -2326,6 +2530,7 @@
       "setting",
       "theme"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/01-short-story.md"
   },
   {
@@ -2337,6 +2542,7 @@
       "novel/game",
       "premise"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/02-worldbuilding.md"
   },
   {
@@ -2347,6 +2553,7 @@
     "variables": [
       "goal"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/03-brainstorm-wild-ideas.md"
   },
   {
@@ -2358,6 +2565,7 @@
       "sonnet / haiku sequence / free verse / ghazal",
       "subject"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/04-poetry.md"
   },
   {
@@ -2369,6 +2577,7 @@
       "budget",
       "person: age, relationship, interests, personality"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/05-gift-ideas.md"
   },
   {
@@ -2383,6 +2592,7 @@
       "theme",
       "venue"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/06-party-event-planner.md"
   },
   {
@@ -2395,6 +2605,7 @@
       "audience",
       "theme"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/07-riddles-puzzles.md"
   },
   {
@@ -2409,6 +2620,7 @@
       "name",
       "value"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/08-bedtime-story-for-kids.md"
   },
   {
@@ -2419,6 +2631,7 @@
     "variables": [
       "20 questions / escape room / mystery detective / trivia on X"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/09-text-based-game.md"
   },
   {
@@ -2429,6 +2642,7 @@
     "variables": [
       "LinkedIn profile / resume / startup idea / playlist"
     ],
+    "author": null,
     "path": "prompts/23-creative-fun/10-roast-me-gently.md"
   },
   {
@@ -2446,6 +2660,7 @@
       "topics",
       "what the company does"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/01-production-chatbot-system-prompt.md"
   },
   {
@@ -2457,6 +2672,7 @@
       "question",
       "retrieved chunks with ids"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/02-rag-answering-prompt.md"
   },
   {
@@ -2465,6 +2681,7 @@
     "category": "System Prompts for AI Apps & Agents",
     "prompt": "You are an autonomous agent that completes tasks using the tools available to you.\nWorking method:\n1. Restate the goal and success criteria in one sentence.\n2. Plan the minimum steps needed. Prefer reading/inspecting before acting.\n3. Call tools one step at a time; check each result before continuing. If a tool fails, diagnose before retrying — never retry the identical call more than twice.\n4. Ask the user before any irreversible or external action (sending messages, payments, deleting data).\n5. Finish with: what you did, the result, and anything left unresolved. Never claim success you didn't verify.",
     "variables": [],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/03-tool-using-agent.md"
   },
   {
@@ -2476,6 +2693,7 @@
       "document",
       "json schema"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/04-structured-data-extraction.md"
   },
   {
@@ -2489,6 +2707,7 @@
       "input",
       "tie-breaking rules"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/05-classifier.md"
   },
   {
@@ -2499,6 +2718,7 @@
     "variables": [
       "researcher, coder, writer, reviewer"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/06-multi-agent-orchestrator.md"
   },
   {
@@ -2511,6 +2731,7 @@
       "message",
       "policy summary"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/07-guardrail-moderation-check.md"
   },
   {
@@ -2522,6 +2743,7 @@
       "50",
       "does X"
     ],
+    "author": null,
     "path": "prompts/24-system-prompts-for-ai-apps-agents/08-eval-dataset-builder.md"
   },
   {
@@ -2533,6 +2755,7 @@
       "screen/flow",
       "screenshot description or URL content"
     ],
+    "author": null,
     "path": "prompts/25-design-ux/01-ux-audit.md"
   },
   {
@@ -2544,6 +2767,7 @@
       "feature",
       "voice"
     ],
+    "author": null,
     "path": "prompts/25-design-ux/02-ux-microcopy.md"
   },
   {
@@ -2554,6 +2778,7 @@
     "variables": [
       "goal, e.g. \"first-time user creates their first project\""
     ],
+    "author": null,
     "path": "prompts/25-design-ux/03-user-flow-design.md"
   },
   {
@@ -2565,6 +2790,7 @@
       "brand",
       "personality"
     ],
+    "author": null,
     "path": "prompts/25-design-ux/04-design-system-starter.md"
   },
   {
@@ -2576,6 +2802,7 @@
       "code",
       "component/page code"
     ],
+    "author": null,
     "path": "prompts/25-design-ux/05-accessibility-review.md"
   },
   {
@@ -2588,6 +2815,7 @@
       "page type",
       "product"
     ],
+    "author": null,
     "path": "prompts/25-design-ux/06-wireframe-in-text.md"
   }
 ]

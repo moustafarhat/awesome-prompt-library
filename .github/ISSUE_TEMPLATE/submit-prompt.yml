@@ -1,0 +1,82 @@
+name: Submit a prompt
+description: Add your prompt to the library. No git needed; you'll be credited on the website and in the README.
+title: "[Prompt] "
+labels: ["prompt-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing a prompt! A maintainer reviews every submission. Once it's approved, a pull request with your prompt is opened automatically, with **you as the commit author**, so you show up as a contributor.
+
+        A good prompt gives the model a role, context, a clear task, constraints and an output format, and uses `{{variables}}` for the parts people fill in. See the [cheat sheet](https://moustafarhat.github.io/awesome-prompt-library/c/00-the-prompting-cheat-sheet/).
+  - type: input
+    id: title
+    attributes:
+      label: Prompt title
+      description: Short, 2–6 words.
+      placeholder: Meeting Notes to Action Items
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - "Meta-Prompts (Prompts that Write Prompts)"
+        - "Reasoning & Thinking Frameworks"
+        - "AI Coding Agents & Vibe Coding"
+        - "Software Engineering"
+        - "Data, SQL & Analytics"
+        - "Writing & Editing"
+        - "Marketing & SEO"
+        - "Social Media & Content Creation"
+        - "Business & Strategy"
+        - "Startups & Product Management"
+        - "Sales, Support & Customer Success"
+        - "Career & Job Search"
+        - "Learning & Education"
+        - "Research & Deep Research"
+        - "Productivity & Life Admin"
+        - "Health, Fitness & Nutrition"
+        - "Personal Finance & Investing"
+        - "Legal & Compliance"
+        - "Image Generation"
+        - "Video, Music & Voice"
+        - "Act-As Personas"
+        - "Languages & Translation"
+        - "Creative & Fun"
+        - "System Prompts for AI Apps & Agents"
+        - "Design & UX"
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt
+      description: The full prompt. Use {{double_braces}} for every part the user should replace.
+      placeholder: |
+        You are an experienced {{role}}. ...
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note (optional)
+      description: One line shown under the prompt, if it helps people use it.
+  - type: input
+    id: tested
+    attributes:
+      label: Tested on
+      description: Which models gave good results with it?
+      placeholder: Claude, ChatGPT, Gemini
+    validations:
+      required: true
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - label: Credit me as the author of this prompt (your GitHub username is shown on the website and in the README)
+        - label: I wrote this prompt myself (or have the right to share it) and agree to publish it under CC0 1.0 (public domain)
+          required: true
