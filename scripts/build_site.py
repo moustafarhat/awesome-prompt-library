@@ -176,7 +176,7 @@ def build(out: Path) -> dict:
         cat = {"meta": m, "intro": s["intro"], "slug": s["path"].name, "items": []}
         for it in s["items"]:
             pid = it["meta"].get("id")
-            entry = {"id": pid, "title": it["meta"]["title"], "body": it["body"], "src": rel(it["path"]), "cat": cat}
+            entry = {"id": pid, "title": it["meta"]["title"], "body": it["body"], "src": rel(it["path"]), "cat": cat, "author": it["meta"].get("author")}
             if pid:
                 entry["slug"] = f"{slugify(pid)}-{slugify(entry['title'])}"
                 entry["prompt"] = first_code_block(it["body"])
@@ -236,7 +236,8 @@ def prompt_page(p: dict, prev: dict | None, nxt: dict | None) -> str:
 <pre><code>{highlighted}</code></pre>
 </div>
 {markdown(rest) if rest else ""}
-<p class="meta"><a href="{REPO_URL}/blob/main/{esc(p['src'])}">View or improve this prompt on GitHub</a></p>
+{f'<p class="byline">Contributed by <a href="https://github.com/{esc(p["author"])}">@{esc(p["author"])}</a></p>' if p.get("author") else ""}
+<p class="meta"><a href="{REPO_URL}/blob/main/{esc(p['src'])}">View or improve this prompt on GitHub</a> · <a href="{REPO_URL}/issues/new?template=submit-prompt.yml">Submit your own prompt</a></p>
 </article>
 {nav}"""
     return page(title=f"{title_text(p['title'])}: AI prompt · {NAME}", description=plain(p["prompt"]), path=f"p/{p['slug']}/", body=body, depth=2, og_type="article")
@@ -268,6 +269,21 @@ def category_page(c: dict) -> str:
     return page(title=f"{m['title']} prompts · {NAME}" if n else f"{m['title']} · {NAME}", description=desc, path=f"c/{c['slug']}/", body="\n".join(parts), depth=2)
 
 
+def contributors_block(prompts: list[dict]) -> str:
+    counts: dict[str, int] = {}
+    for p in prompts:
+        if p.get("author"):
+            counts[p["author"]] = counts.get(p["author"], 0) + 1
+    people = "".join(
+        f'<li><a href="https://github.com/{esc(a)}">@{esc(a)}</a> <span class="count">{n} prompt{"s" if n != 1 else ""}</span></li>'
+        for a, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
+    )
+    lead = "Prompts in this library were shared by these people. Thank you!" if counts else "Be the first community contributor: your name goes right here."
+    return (f'<section class="contrib"><h2>Contributors</h2><p>{lead} '
+            f'<a class="cta" href="{REPO_URL}/issues/new?template=submit-prompt.yml">Submit a prompt</a> (no git needed).</p>'
+            + (f"<ul>{people}</ul>" if people else "") + "</section>")
+
+
 def index_page(cats: list[dict], prompts: list[dict]) -> str:
     grid = "".join(
         f'<a class="cat" href="c/{c["slug"]}/index.html"><span class="num">{c["meta"].get("number", "+")}</span><strong>{esc(c["meta"]["title"])}</strong>'
@@ -287,6 +303,7 @@ def index_page(cats: list[dict], prompts: list[dict]) -> str:
 </section>
 <h2 id="categories">Categories</h2>
 <div class="cats">{grid}</div>
+{contributors_block(prompts)}
 <h2>All prompts</h2>
 <div class="lists">{listing}</div>"""
     return page(title=f"{NAME}: {len(prompts)} structured, copy-paste-ready AI prompts", description=TAGLINE, path="", body=body, depth=0)

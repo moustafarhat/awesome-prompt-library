@@ -2,6 +2,13 @@
 
 Thanks for helping make this the most useful prompt library on GitHub! 🎉
 
+## Two ways to add a prompt
+
+1. **The form (no git needed).** Open a **[Submit a prompt](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml)** issue. A maintainer reviews it and adds the `approved` label, which opens a pull request with your prompt automatically. The commit is authored by you, so you appear as a contributor on GitHub.
+2. **A pull request.** Add a file under `prompts/` as described below.
+
+Either way you are credited: tick "Credit me" in the form, or add `author: "your-github-username"` to the file's frontmatter, and the website and README show "Contributed by @you" under the prompt.
+
 ## What makes a prompt worth adding
 
 A prompt gets accepted if it is:
@@ -21,6 +28,7 @@ Each prompt is one Markdown file in the folder of its category, for example `pro
 ---
 id: "7.12"
 title: "Your Prompt Title"
+author: "your-github-username"
 ---
 
 ```text
@@ -28,6 +36,7 @@ Your prompt here, with {{variables}} for anything the user should replace.
 ```
 ````
 
+- `author` is optional: your GitHub username without `@`. It adds "Contributed by @you" under the prompt.
 - `id` is the category number plus the file's position in the folder. The build checks that they match, so to move a prompt, rename the files.
 - Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
 - Then run `python scripts/build.py`. It regenerates `README.md` and `prompts.json` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
@@ -57,3 +66,11 @@ Open an issue first using the **New category** template so we can discuss it.
 ## Translations
 
 Translations of the README into other languages are very welcome. Create `README.<lang-code>.md` (e.g. `README.es.md`) and add a link at the top of `README.md`.
+
+## For maintainers: approving form submissions
+
+1. Read the submission. If it needs changes, ask in the issue.
+2. Add the `approved` label. The **Prompt from issue** workflow creates the file, rebuilds `README.md` and `prompts.json`, and opens a pull request authored by the submitter. If something is wrong (unknown category, duplicate title, prompt too short), it explains the problem in the issue and removes the label.
+3. Merge with **Create a merge commit**, not squash, so the submitter stays the commit author.
+
+Pull requests opened by the workflow don't trigger other workflows, so the **Check prompts** run doesn't appear on them. The workflow runs the same `build.py --check` itself before opening the pull request.

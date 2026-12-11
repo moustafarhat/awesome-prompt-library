@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
 TEMPLATES = ROOT / "templates"
 SEPARATOR = "\n\n---\n\n"
+AUTHOR_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")  # a GitHub username
+SUBMIT_FORM = ROOT / ".github" / "ISSUE_TEMPLATE" / "submit-prompt.yml"
 
 
 # ---------- tiny frontmatter reader/writer (keys are flat; values are JSON or bare strings) ----------
@@ -95,7 +97,24 @@ def validate(sections: list[dict]) -> list[str]:
                 errors.append(f"{where}: id is {pid}, expected {want} from its position (rename files to reorder)")
             if "```" not in it["body"]:
                 errors.append(f"{where}: no code block with the prompt")
+            author = it["meta"].get("author")
+            if author is not None and not (isinstance(author, str) and AUTHOR_RE.fullmatch(author)):
+                errors.append(f"{where}: author must be a GitHub username without @, got {author!r}")
+    errors += check_submit_form(sections)
     return errors
+
+
+def check_submit_form(sections: list[dict]) -> list[str]:
+    """The issue form's category dropdown must list exactly the numbered categories, in order."""
+    if not SUBMIT_FORM.exists():
+        return []
+    text = SUBMIT_FORM.read_text(encoding="utf-8")
+    block = re.search(r"id: category\n.*?options:\n((?:[ ]{6,}- [^\n]*\n?)+)", text, re.S)
+    found = [json.loads(x) if x.startswith('"') else x for x in re.findall(r"^[ ]+- (.+?)[ ]*$", block.group(1), re.M)] if block else []
+    want = [s["meta"]["title"] for s in sections if s["meta"].get("number") is not None and s["meta"]["number"] > 0]
+    if found != want:
+        return [f"{rel(SUBMIT_FORM)}: category options don't match prompts/ folders. Expected, in order: {want}"]
+    return []
 
 
 # ---------- render ----------
@@ -121,7 +140,8 @@ def render_section(s: dict) -> str:
         parts.append(s["intro"])
     for it in s["items"]:
         pid, title = it["meta"].get("id"), it["meta"]["title"]
-        parts.append(f"### {pid + ' ' if pid else ''}{title}\n{it['body']}")
+        credit = f"\n\n<sub>Contributed by [@{it['meta']['author']}](https://github.com/{it['meta']['author']})</sub>" if it["meta"].get("author") else ""
+        parts.append(f"### {pid + ' ' if pid else ''}{title}\n{it['body']}{credit}")
     return "\n\n".join(parts)
 
 
@@ -150,6 +170,7 @@ def render_json(sections: list[dict]) -> str:
                 "category": s["meta"]["title"],
                 "prompt": prompt,
                 "variables": sorted(v for v in set(re.findall(r"\{\{([^}]+)\}\}", prompt)) if v.strip().lower() not in ("variable", "variables")),
+                "author": it["meta"].get("author"),
                 "path": rel(it["path"]),
             })
     return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
