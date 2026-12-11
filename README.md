@@ -14,7 +14,7 @@
 
 **[🔎 Browse and search all prompts on the website](https://moustafarhat.github.io/awesome-prompt-library/)**: fill in the variables, copy, or open in ChatGPT / Claude.
 
-[English](README.md) · [العربية](README.ar.md)
+[English](README.md) · [العربية](README.ar.md) · [Español](README.es.md)
 
 ⭐ **If this saves you time, star the repo — it helps others find it.** ⭐
 
