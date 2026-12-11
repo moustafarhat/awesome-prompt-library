@@ -1901,6 +1901,7 @@
       "email thread",
       "topic or decision in question"
     ],
+    "author": null,
     "path": "prompts/15-productivity-life-admin/11-email-thread-decision-summary.md"
   },
   {
