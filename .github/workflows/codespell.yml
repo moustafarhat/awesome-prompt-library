@@ -24,4 +24,6 @@ jobs:
         with:
           check_filenames: true
           check_hidden: false
+          # SOM: TAM/SAM/SOM market sizing; medias: "in medias res".
+          ignore_words_list: som,medias
           skip: ./README.md,./prompts.json,./prompts.csv,./README.ar.md,./README.es.md,*.png,./.git
