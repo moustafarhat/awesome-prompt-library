@@ -1,0 +1,84 @@
+# Label PR intent, part 2 of 2 (writer). Part 1 is label-pr-intent.yml.
+# Adapted from github/awesome-copilot (MIT).
+#
+# Runs from the default branch with a write token, so labels also reach pull
+# requests from forks. The artifact comes from a run on pull request code, so
+# it is checked: only labels from the managed list, only on the pull request
+# whose head matches that run. Labels outside the list are never touched.
+#
+# workflow_run only fires for workflows on the default branch: this does
+# nothing until it is merged.
+
+name: Label PR intent writer
+
+on:
+  workflow_run:
+    workflows: ["Label PR intent"]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: label-pr-intent-writer-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  apply-labels:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Download the labels
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: label-pr-intent-result
+          path: ${{ runner.temp }}/label-pr-intent-result
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Apply the labels
+        if: steps.download.outcome == 'success'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            // Keep in step with label-pr-intent.yml and setup-labels.yml.
+            const managed = new Set(['prompts', 'new-prompt', 'new-category', 'docs', 'site', 'tooling', 'workflow']);
+
+            const result = JSON.parse(fs.readFileSync(
+              path.join(process.env.RUNNER_TEMP, 'label-pr-intent-result', 'result.json'), 'utf8'));
+            const fail = (msg) => { throw new Error(`Invalid label artifact: ${msg}`); };
+            if (result.schema_version !== 'label-pr-intent-result/v1') fail('unexpected schema_version');
+            if (!Number.isInteger(result.pr_number) || result.pr_number < 1) fail('invalid pr_number');
+            if (String(result.run_id || '') !== String(run.id)) fail('run_id does not match the workflow run');
+            if (result.head_sha !== run.head_sha) fail('head_sha does not match the workflow run');
+            if (!Array.isArray(result.desired_labels) || result.desired_labels.some((l) => !managed.has(l))) {
+              fail('labels outside the managed list');
+            }
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: result.pr_number });
+            if (pr.state !== 'open') { core.info(`#${pr.number} is closed.`); return; }
+            if (pr.base.repo.full_name.toLowerCase() !== `${owner}/${repo}`.toLowerCase() ||
+                (pr.head.repo?.full_name || '').toLowerCase() !== (run.head_repository?.full_name || '').toLowerCase() ||
+                pr.head.ref !== run.head_branch) {
+              fail(`#${pr.number} does not match the run that produced it`);
+            }
+            if (pr.head.sha !== run.head_sha) {
+              core.info(`Skipping stale labels for #${pr.number}: a newer commit is being labelled.`);
+              return;
+            }
+
+            const desired = new Set(result.desired_labels);
+            const current = pr.labels.map((l) => l.name).filter((n) => managed.has(n));
+            const add = [...desired].filter((n) => !current.includes(n));
+            const remove = current.filter((n) => !desired.has(n));
+            if (add.length) await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: add });
+            for (const name of remove) await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name });
+            core.info(`#${pr.number}: +[${add.join(', ')}] -[${remove.join(', ')}]`);

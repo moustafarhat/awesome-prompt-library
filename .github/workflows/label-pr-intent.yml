@@ -1,0 +1,71 @@
+# Label PR intent, part 1 of 2 (reader). Part 2 is label-pr-intent-writer.yml.
+# Adapted from github/awesome-copilot (MIT).
+#
+# Works out which intent labels a pull request should carry from the files it
+# changes, and hands that to the writer as an artifact. Read-only token, no
+# pull request code is run.
+
+name: Label PR intent
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  compute-labels:
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]'
+    steps:
+      - name: Work out the labels
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            // Keep in step with label-pr-intent-writer.yml and setup-labels.yml.
+            const rules = {
+              'prompts':      { any: [/^prompts\//] },
+              'new-prompt':   { added: [/^prompts\/[^/]+\/(?!_category\.md$)[^/]+\.md$/] },
+              'new-category': { added: [/^prompts\/[^/]+\/_category\.md$/] },
+              'docs':         { any: [/^CONTRIBUTING\.md$/, /^README\.(ar|es)\.md$/, /^templates\//,
+                                      /^\.github\/ISSUE_TEMPLATE\//, /^\.github\/pull_request_template\.md$/] },
+              'site':         { any: [/^scripts\/(build_site\.py|site_assets\/)/, /^\.github\/workflows\/pages\.yml$/] },
+              'tooling':      { any: [/^scripts\//] },
+              'workflow':     { any: [/^\.github\/(workflows|scripts|actions)\//] },
+            };
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+
+            const desired = Object.entries(rules)
+              .filter(([, r]) => files.some((f) =>
+                (r.any || []).some((p) => p.test(f.filename)) ||
+                (f.status === 'added' && (r.added || []).some((p) => p.test(f.filename)))))
+              .map(([name]) => name)
+              .sort();
+
+            const outDir = path.join(process.env.RUNNER_TEMP, 'label-pr-intent-result');
+            fs.mkdirSync(outDir, { recursive: true });
+            fs.writeFileSync(path.join(outDir, 'result.json'), JSON.stringify({
+              schema_version: 'label-pr-intent-result/v1',
+              pr_number: context.payload.pull_request.number,
+              head_sha: context.payload.pull_request.head.sha,
+              desired_labels: desired,
+              run_id: process.env.GITHUB_RUN_ID,
+            }, null, 2) + '\n');
+            core.info(`Labels: ${desired.join(', ') || 'none'}`);
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: label-pr-intent-result
+          path: ${{ runner.temp }}/label-pr-intent-result/result.json
+          if-no-files-found: error
+          retention-days: 3

@@ -1,0 +1,75 @@
+# PR risk scan, part 1 of 2 (reader). Part 2 is pr-risk-scan-comment.yml.
+# Adapted from github/awesome-copilot (MIT).
+#
+# Scans the files a pull request changes for prompt-injection wording, hidden
+# Unicode, `curl | sh`, auto-yes package runs, unpinned versions, and changes to
+# code that runs in CI. It is a soft gate: it reports, it never blocks.
+#
+# Read-only token. The scanner itself comes from the base branch, so a pull
+# request cannot change the scanner to hide its own findings.
+
+name: PR risk scan
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Collect changed files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # Generated files repeat the prompts; scanning them would double every finding.
+          git diff --name-only --diff-filter=ACMR "origin/$BASE_REF...HEAD" \
+            | grep -vE '^(README(\.[a-z]{2})?\.md|prompts\.json|prompts\.csv)$' \
+            > changed-files.txt || true
+          echo "Changed files:"
+          cat changed-files.txt
+
+      - name: Take the scanner from the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git cat-file -e "origin/$BASE_REF:.github/scripts/pr-risk-scan.mjs" 2>/dev/null; then
+            git show "origin/$BASE_REF:.github/scripts/pr-risk-scan.mjs" > "$RUNNER_TEMP/pr-risk-scan.mjs"
+          else
+            echo "::notice::The scanner is not on $BASE_REF yet; using the copy from this pull request."
+            cp .github/scripts/pr-risk-scan.mjs "$RUNNER_TEMP/pr-risk-scan.mjs"
+          fi
+
+      - name: Run the scanner
+        run: |
+          mkdir -p pr-risk-results
+          if ! node "$RUNNER_TEMP/pr-risk-scan.mjs" \
+              --files changed-files.txt \
+              --output-json pr-risk-results/results.json \
+              --output-md pr-risk-results/report.md; then
+            printf '%s\n' '<!-- pr-risk-scan-results -->' '## 🔒 PR Risk Scan Results' '' \
+              'The scanner failed on this run, so there are no findings. See the workflow logs.' \
+              > pr-risk-results/report.md
+          fi
+
+      - name: Save metadata
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '{"pr_number": %s, "head_sha": "%s"}\n' "$PR" "$HEAD_SHA" > pr-risk-results/meta.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-risk-scan-results
+          path: pr-risk-results/
+          retention-days: 1

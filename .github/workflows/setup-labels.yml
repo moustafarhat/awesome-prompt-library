@@ -1,0 +1,50 @@
+# Creates or updates this repository's labels from the list below (run it by hand
+# from the Actions tab). It never deletes a label. The intent labels are the ones
+# label-pr-intent.yml puts on pull requests; keep the two lists in step.
+# Adapted from github/awesome-copilot (MIT).
+
+name: Setup labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  setup-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const labels = {
+              // Intent labels (label-pr-intent.yml)
+              'prompts':      { color: '1D76DB', description: 'PR changes prompts' },
+              'new-prompt':   { color: '0E8A16', description: 'PR adds at least one new prompt' },
+              'new-category': { color: '006B75', description: 'PR adds a new category' },
+              'docs':         { color: '0075CA', description: 'PR changes docs, translations or templates' },
+              'site':         { color: '0052CC', description: 'PR changes the website build' },
+              'tooling':      { color: 'FBCA04', description: 'PR changes build scripts' },
+              'workflow':     { color: 'BFD4F2', description: 'PR changes GitHub Actions automation' },
+              // Prompt submission flow (prompt-from-issue.yml)
+              'prompt-submission': { color: '7C3AED', description: 'Prompt submitted with the issue form' },
+              'approved':          { color: '0E8A16', description: 'Maintainer approved: turns a prompt submission into a pull request' },
+            };
+
+            const { owner, repo } = context.repo;
+            const existing = new Map((await github.paginate(github.rest.issues.listLabelsForRepo,
+              { owner, repo, per_page: 100 })).map((l) => [l.name.toLowerCase(), l]));
+
+            for (const [name, { color, description }] of Object.entries(labels)) {
+              const current = existing.get(name.toLowerCase());
+              if (!current) {
+                await github.rest.issues.createLabel({ owner, repo, name, color, description });
+                core.info(`Created ${name}`);
+              } else if (current.color.toLowerCase() !== color.toLowerCase() || (current.description || '') !== description) {
+                await github.rest.issues.updateLabel({ owner, repo, name: current.name, color, description });
+                core.info(`Updated ${name}`);
+              } else {
+                core.info(`Unchanged ${name}`);
+              }
+            }

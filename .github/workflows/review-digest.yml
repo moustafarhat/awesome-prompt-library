@@ -1,0 +1,52 @@
+# Review digest, part 1 of 2 (reader). Part 2 is review-digest-writer.yml.
+#
+# Keeps ONE comment on every pull request that lists all review comments,
+# grouped by priority, open first and resolved folded away.
+#
+# This part has no write access and runs no pull request code: it only records
+# which pull request to refresh. The writer runs from the default branch with a
+# write token, so the digest also works on pull requests from forks.
+#
+# Refreshes on every review, review comment and push. GitHub sends no event
+# when a thread is resolved: comment `/digest` on the PR to refresh.
+
+name: Review digest
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+
+permissions: {}
+
+jobs:
+  record:
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/digest'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record which pull request to refresh
+        env:
+          PR: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+        run: |
+          case "$PR" in ''|*[!0-9]*) echo "No pull request number in this event."; exit 1;; esac
+          mkdir -p "$RUNNER_TEMP/review-digest"
+          printf '{"pr_number": %s}\n' "$PR" > "$RUNNER_TEMP/review-digest/request.json"
+          cat "$RUNNER_TEMP/review-digest/request.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-digest-request
+          path: ${{ runner.temp }}/review-digest/request.json
+          retention-days: 1
