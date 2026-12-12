@@ -1,0 +1,202 @@
+# Copy to .github/workflows/review-digest.yml in any repo.
+#
+# Keeps ONE comment on every pull request that lists all review comments,
+# grouped by priority (critical/high, medium, low, unrated), open first and
+# resolved folded away. It is edited in place, never posted twice.
+#
+# Where the priority comes from, first match wins:
+#   1. Copilot code review's overview ("High severity" / "Medium severity" ...)
+#   2. a marker at the start of the comment: 🚨 🔴 🟠 🟡, P0-P3, [high],
+#      "severity: medium", "priority: low", "nit", "minor", "optional"
+#   3. otherwise "unrated"
+# A reviewer whose latest review is "Request changes" is listed too, as high.
+#
+# Updates on every review, review comment and push. GitHub sends no event when
+# a thread is resolved: comment `/digest` on the PR (or run the workflow by
+# hand) to refresh after resolving threads.
+#
+# No secrets needed. Limit: on PRs from forks GitHub gives a read-only token,
+# so the comment cannot be written there (the run warns and passes).
+
+name: Review digest
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: review-digest-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  digest:
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/digest'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const MARKER = '<!-- review-digest -->';
+            const LEVELS = [
+              ['critical', '🚨 Critical'],
+              ['high', '🔴 High'],
+              ['medium', '🟠 Medium'],
+              ['low', '🟢 Low'],
+              ['unrated', '⚪ Unrated'],
+            ];
+            const RANK = Object.fromEntries(LEVELS.map(([k], i) => [k, i]));
+
+            const prNumber = Number(
+              context.payload.pull_request?.number ??
+              context.payload.issue?.number ??
+              context.payload.inputs?.pr);
+            if (!prNumber) { core.info('No pull request in this event.'); return; }
+            const { owner, repo } = context.repo;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+
+            // --- Review threads (GraphQL is the only API that says resolved/outdated) ---
+            const query = `query($owner:String!,$repo:String!,$pr:Int!,$after:String){
+              repository(owner:$owner,name:$repo){ pullRequest(number:$pr){
+                reviewThreads(first:100, after:$after){
+                  pageInfo{ hasNextPage endCursor }
+                  nodes{ isResolved isOutdated path line originalLine
+                    comments(first:1){ totalCount
+                      nodes{ databaseId url body createdAt author{ login } } } } } } } }`;
+            const threads = [];
+            let after = null;
+            do {
+              const r = await github.graphql(query, { owner, repo, pr: prNumber, after });
+              const page = r.repository.pullRequest.reviewThreads;
+              threads.push(...page.nodes);
+              after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+            } while (after);
+
+            // --- Reviews: Copilot's overview carries a severity per comment ---
+            const reviews = await github.paginate(github.rest.pulls.listReviews,
+              { owner, repo, pull_number: prNumber, per_page: 100 });
+            const overview = new Map(); // comment id -> { level, title }; later reviews win
+            const overviewRe = /alt="(Critical|High|Medium|Low) severity"[^\n]*?\[([^\]\n]+)\]\([^)\s]*discussion_r(\d+)\)/g;
+            for (const rv of reviews) {
+              for (const m of (rv.body || '').matchAll(overviewRe)) {
+                overview.set(Number(m[3]), { level: m[1].toLowerCase(), title: m[2] });
+              }
+            }
+
+            const levelFromText = (text) => {
+              const s = (text || '').replace(/<!--[\s\S]*?-->/g, '').trimStart().slice(0, 300);
+              if (/🚨|\b(critical|blocker|P0)\b/i.test(s)) return 'critical';
+              if (/🔴|\bP1\b|\b(severity|priority)\s*:\s*high\b|\[high\]|\bhigh severity\b/i.test(s)) return 'high';
+              if (/🟠|🟡|\bP2\b|\b(severity|priority)\s*:\s*medium\b|\[medium\]|\bmedium severity\b/i.test(s)) return 'medium';
+              if (/\b(nit|nitpick|P3|minor|optional)\b|\b(severity|priority)\s*:\s*low\b|\[low\]|\blow severity\b/i.test(s)) return 'low';
+              return 'unrated';
+            };
+            const clean = (text) => (text || '')
+              .replace(/<!--[\s\S]*?-->/g, '')
+              .replace(/```[\s\S]*?(```|$)/g, ' ')
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+              .replace(/[*_`#>|]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            const titleOf = (text) => {
+              const t = clean(text);
+              const first = t.split(/(?<=[.!?])\s/)[0] || '(no text)';
+              return first.length > 120 ? first.slice(0, 117) + '…' : first;
+            };
+            // Quoted text must not ping anyone or break the link around it.
+            const safe = (s) => s.replace(/@/g, '@​').replace(/[\[\]]/g, (c) => '\\' + c);
+
+            const items = [];
+            for (const t of threads) {
+              const c = t.comments.nodes[0];
+              if (!c) continue;
+              const ov = overview.get(c.databaseId);
+              items.push({
+                level: ov?.level || levelFromText(c.body),
+                title: ov?.title || titleOf(c.body),
+                url: c.url,
+                where: `${t.path}${t.line || t.originalLine ? ':' + (t.line || t.originalLine) : ''}`,
+                author: c.author?.login || 'ghost',
+                replies: t.comments.totalCount - 1,
+                resolved: t.isResolved,
+                outdated: t.isOutdated,
+                created: c.createdAt,
+              });
+            }
+            // A reviewer still blocking with "Request changes" (latest review per person).
+            const latest = new Map();
+            for (const rv of reviews) {
+              if (!rv.user || rv.state === 'COMMENTED' || rv.state === 'PENDING') continue;
+              latest.set(rv.user.login, rv);
+            }
+            for (const rv of latest.values()) {
+              if (rv.state !== 'CHANGES_REQUESTED') continue;
+              items.push({
+                level: 'high',
+                title: 'Changes requested' + (clean(rv.body) ? ': ' + titleOf(rv.body) : ''),
+                url: rv.html_url, where: 'review', author: rv.user.login,
+                replies: 0, resolved: false, outdated: false, created: rv.submitted_at,
+              });
+            }
+
+            // --- Build the comment ---
+            const line = (it) => {
+              const bits = [`\`${it.where}\``, `\`${it.author}\``];
+              if (it.replies > 0) bits.push(`💬 ${it.replies}`);
+              if (it.outdated) bits.push('outdated');
+              const title = it.resolved ? `~~${safe(it.title)}~~` : `**${safe(it.title)}**`;
+              const icon = it.resolved ? LEVELS[RANK[it.level]][1].split(' ')[0] + ' ' : '';
+              return `- ${icon}[${title}](${it.url}) · ${bits.join(' · ')}`;
+            };
+            items.sort((a, b) => RANK[a.level] - RANK[b.level] || a.created.localeCompare(b.created));
+            const open = items.filter((i) => !i.resolved);
+            const done = items.filter((i) => i.resolved);
+
+            const out = [MARKER, '## 📋 Review digest', ''];
+            const counts = LEVELS.map(([k, label]) => [label, open.filter((i) => i.level === k).length])
+              .filter(([, n]) => n > 0).map(([label, n]) => `${label} ${n}`);
+            out.push(`**${open.length} open** (${counts.join(' · ') || 'none'}) · ${done.length} resolved · updated for \`${pr.head.sha.slice(0, 7)}\``, '');
+            for (const [k, label] of LEVELS) {
+              const group = open.filter((i) => i.level === k);
+              if (!group.length) continue;
+              out.push(`### ${label} (${group.length})`, ...group.map(line), '');
+            }
+            if (!open.length) out.push('✅ Nothing open.', '');
+            if (done.length) {
+              out.push(`<details><summary>✅ Resolved (${done.length})</summary>`, '', ...done.map(line), '', '</details>', '');
+            }
+            out.push('<sub>Updated automatically on every review and push. Resolved a thread? Comment <code>/digest</code> to refresh.</sub>');
+            const body = out.join('\n');
+
+            // --- Create or edit the one comment ---
+            const comments = await github.paginate(github.rest.issues.listComments,
+              { owner, repo, issue_number: prNumber, per_page: 100 });
+            const mine = comments.find((c) => c.user?.type === 'Bot' && (c.body || '').startsWith(MARKER));
+            if (!mine && !items.length) { core.info('No review comments yet; nothing to post.'); return; }
+            if (mine && mine.body === body) { core.info('Digest already up to date.'); return; }
+            try {
+              if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+              else await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
+              core.info(`Digest ${mine ? 'updated' : 'posted'}: ${open.length} open, ${done.length} resolved.`);
+            } catch (e) {
+              if (e.status === 403) core.warning('No write access for the digest comment (PR from a fork?).');
+              else throw e;
+            }
