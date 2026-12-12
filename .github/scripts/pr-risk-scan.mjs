@@ -3,7 +3,8 @@
 // Adapted from github/awesome-copilot (MIT), .github/scripts/review/pr-risk-scan.mjs
 // at 661f6a7. Changes: paths that run in CI are flagged instead of skill scripts,
 // and hidden Unicode (zero-width, bidi controls, tag characters) is reported,
-// shown as [U+XXXX] so it is visible in the report.
+// shown as [U+XXXX] so it is visible in the report. Matches are shown as written
+// (no HTML escaping inside code spans, where it would show literally).
 
 import fs from "fs";
 import path from "path";
@@ -318,9 +319,6 @@ function toMarkdownReport(findings, scannedFiles, skippedFiles) {
           ? "🟠"
           : "ℹ️";
       const matchText = finding.match
-        .replace(/\\/g, "\\\\")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
         .replace(/\|/g, "\\|")
         .replace(/@/g, "@\u200b");
       const backtickRuns = matchText.match(/`+/g);
