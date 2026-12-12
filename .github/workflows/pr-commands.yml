@@ -1,0 +1,171 @@
+# Maintainer command in a merged pull request's comments:
+#
+#   /credit <type> <what>   credit the PR author in contributors.json
+#                           type: translation, example, code, docs, review, idea
+#                           e.g. /credit translation Spanish README
+#
+# Adds the entry (with the author's login and the PR number) to main, rebuilds
+# README.md, prompts.json and prompts.csv, pushes, and redeploys the website.
+# Prompts need no command: they are credited from their `author` field.
+#
+# Only people with write access can run it; anyone else gets a 👎 reaction.
+# No secret needed: it commits to main with GITHUB_TOKEN and never checks out
+# pull request code. The comment text reaches scripts only through env vars.
+
+name: PR commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write        # redeploy the website (pages.yml)
+  contents: write       # push to main
+  issues: write         # reactions and replies
+  pull-requests: read
+
+jobs:
+  credit:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/credit')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pr-commands-credit
+      cancel-in-progress: false
+    steps:
+      - name: Check the command
+        id: cmd
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const TYPES = ['translation', 'example', 'code', 'docs', 'review', 'idea'];
+            const { owner, repo } = context.repo;
+            const comment = context.payload.comment;
+            const react = (content) => github.rest.reactions.createForIssueComment(
+              { owner, repo, comment_id: comment.id, content });
+            const stop = async (text) => {
+              await react('confused');
+              await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body: text });
+              core.setOutput('go', 'false');
+            };
+
+            const first = comment.body.trim().split(/\r?\n/)[0];
+            const m = first.match(/^\/credit(?:[ \t]+(.*))?$/);
+            if (!m) { core.setOutput('go', 'false'); return; }   // e.g. "/credits": not ours
+
+            const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel(
+              { owner, repo, username: comment.user.login });
+            if (!['admin', 'write'].includes(perm.permission)) {
+              await react('-1');
+              core.setOutput('go', 'false');
+              return;
+            }
+
+            const cm = (m[1] || '').trim().match(/^(\S+)\s+(.+)$/);
+            const type = cm ? cm[1].toLowerCase() : '';
+            const what = cm ? cm[2].trim() : '';
+            if (!TYPES.includes(type) || !what || what.length > 120) {
+              return stop([
+                'Usage: `/credit <type> <what>`, for example `/credit translation Spanish README`.',
+                `\`type\` is one of ${TYPES.map((t) => '`' + t + '`').join(', ')}; \`what\` is at most 120 characters.`,
+                'Prompts need no command: they are credited from their `author` field.',
+              ].join('\n'));
+            }
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: context.issue.number });
+            if (!pr.merged) return stop('`/credit` works once the pull request is merged, so credit only lands for merged work. Run it again after merging.');
+
+            await react('eyes');
+            core.setOutput('go', 'true');
+            core.setOutput('type', type);
+            core.setOutput('what', what);
+            core.setOutput('author', pr.user.login);
+            core.setOutput('pr', String(pr.number));
+
+      - uses: actions/checkout@v4
+        if: steps.cmd.outputs.go == 'true'
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        if: steps.cmd.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Add the credit, rebuild and push to main
+        id: push
+        if: steps.cmd.outputs.go == 'true'
+        env:
+          LOGIN: ${{ steps.cmd.outputs.author }}
+          TYPE: ${{ steps.cmd.outputs.type }}
+          WHAT: ${{ steps.cmd.outputs.what }}
+          PR: ${{ steps.cmd.outputs.pr }}
+          ACTOR: ${{ github.event.comment.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          cat > "$RUNNER_TEMP/credit.py" <<'EOF'
+          import json, os
+          from pathlib import Path
+          p = Path("contributors.json")
+          data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"maintainers": [], "contributions": []}
+          entry = {"login": os.environ["LOGIN"], "type": os.environ["TYPE"], "what": os.environ["WHAT"], "pr": int(os.environ["PR"])}
+          if entry in data["contributions"]:
+              print("Already credited.")
+          else:
+              data["contributions"].insert(0, entry)  # newest first
+          # Same layout as the hand-written file: one entry per line.
+          row = lambda c: "{ " + ", ".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in c.items()) + " }"
+          rows = ",\n".join("    " + row(c) for c in data["contributions"])
+          p.write_text('{\n  "maintainers": ' + json.dumps(data["maintainers"], ensure_ascii=False)
+                       + ',\n  "contributions": [\n' + rows + "\n  ]\n}\n", encoding="utf-8", newline="\n")
+          EOF
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python "$RUNNER_TEMP/credit.py"
+            python scripts/build.py
+            if git diff --quiet; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit -q -am "Credit $LOGIN for #$PR ($TYPE)" -m "Requested with /credit by $ACTOR."
+            if git push -q origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "main moved while building; trying again ($attempt/3)."
+          done
+          exit 1
+
+      - name: Redeploy the website
+        if: steps.push.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      - name: Report back
+        if: always() && steps.cmd.outputs.go == 'true'
+        uses: actions/github-script@v8
+        env:
+          CHANGED: ${{ steps.push.outputs.changed }}
+          SHA: ${{ steps.push.outputs.sha }}
+          OUTCOME: ${{ job.status }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            let text, reaction;
+            if (process.env.OUTCOME !== 'success') {
+              reaction = '-1';
+              text = `\`/credit\` failed: see [the run](${runUrl}).`;
+            } else if (process.env.CHANGED !== 'true') {
+              reaction = '+1';
+              text = '`/credit`: already credited, nothing to change.';
+            } else {
+              reaction = 'rocket';
+              text = `\`/credit\`: added to \`contributors.json\` on main in ${process.env.SHA}; the website is redeploying ([run](${runUrl})).`;
+            }
+            await github.rest.reactions.createForIssueComment(
+              { owner, repo, comment_id: context.payload.comment.id, content: reaction });
+            await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body: text });

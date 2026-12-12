@@ -39,7 +39,7 @@ Your prompt here, with {{variables}} for anything the user should replace.
 - `author` is optional: your GitHub username without `@`. It adds "Contributed by @you" under the prompt.
 - `id` is the category number plus the file's position in the folder. The build checks that they match, so to move a prompt, rename the files.
 - Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
-- Then run `python scripts/build.py`. It regenerates `README.md`, `prompts.json` and `prompts.csv` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
+- Optionally run `python scripts/build.py`: it tells you if anything is wrong (the **Check prompts** run on your pull request does the same). You don't need to commit `README.md`, `prompts.json` or `prompts.csv`: they are regenerated on `main` automatically after merging. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
 
 ### Preview the website (optional)
 
@@ -53,7 +53,7 @@ Then open http://localhost:8000. The site is rebuilt and deployed automatically 
 ## Pull request checklist
 
 - [ ] Prompt is a new file in the right `prompts/` folder, with a matching `id`
-- [ ] I ran `python scripts/build.py` and committed `README.md`, `prompts.json` and `prompts.csv`
+- [ ] **Check prompts** passes (or `python scripts/build.py` runs without errors)
 - [ ] Uses `{{variables}}` for user inputs
 - [ ] I tested it on: (model names)
 - [ ] It isn't a duplicate
@@ -84,3 +84,5 @@ Prompts are credited automatically from each prompt's `author` field. For transl
 ```
 
 `type` is one of `translation`, `example`, `code`, `docs`, `review`, `idea`. Then run `python scripts/build.py`: the Contributors section in the README and on the website is regenerated, and `--check` fails if an entry is invalid.
+
+Or, after merging, comment on the pull request: `/credit <type> <what>`, e.g. `/credit translation Spanish README`. It adds the entry for the pull request's author to `contributors.json` on `main`, rebuilds and redeploys the website. Only people with write access can use it.

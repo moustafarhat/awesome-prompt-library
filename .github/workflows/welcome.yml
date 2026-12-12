@@ -14,14 +14,13 @@ jobs:
   welcome:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/first-interaction@v1
+      - uses: actions/first-interaction@v3
         with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          issue-message: |
+          issue_message: |
             Thanks for opening your first issue here! 🎉
 
             If it's a prompt submission, a maintainer will review it soon. Once it's approved, a pull request with your prompt is opened automatically, with you as the author, and your name appears on the website next to the prompt.
-          pr-message: |
+          pr_message: |
             Thanks for your first pull request! 🎉
 
-            If it adds a prompt, make sure you ran `python scripts/build.py` and committed `README.md`, `prompts.json` and `prompts.csv` (the **Check prompts** run below tells you if anything is missing). Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.
+            If it adds a prompt, the **Check prompts** run below tells you if anything is wrong. You don't need to commit `README.md`, `prompts.json` or `prompts.csv`: they are rebuilt automatically after merging. Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.

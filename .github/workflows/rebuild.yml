@@ -1,0 +1,59 @@
+# Keeps README.md, prompts.json and prompts.csv up to date on main.
+#
+# Contributors don't have to commit the generated files: after every push to
+# main that touches their sources, this runs build.py and commits the result.
+# No secret needed; the commit is pushed with GITHUB_TOKEN, which doesn't start
+# other workflows, so it doesn't loop. The website is built from the same
+# sources by pages.yml on the original push, so it doesn't need this commit.
+
+name: Rebuild generated files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prompts/**"
+      - "templates/**"
+      - "contributors.json"
+      - "scripts/build.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: main-writer
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build, commit and push if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python scripts/build.py
+            if git diff --quiet; then
+              echo "Generated files are already up to date."
+              exit 0
+            fi
+            git commit -q -am "Rebuild README.md, prompts.json and prompts.csv"
+            if git push -q origin HEAD:main; then
+              echo "Pushed $(git rev-parse --short HEAD)."
+              exit 0
+            fi
+            echo "main moved while building; trying again ($attempt/3)."
+          done
+          exit 1
