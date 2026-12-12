@@ -39,7 +39,7 @@ Your prompt here, with {{variables}} for anything the user should replace.
 - `author` is optional: your GitHub username without `@`. It adds "Contributed by @you" under the prompt.
 - `id` is the category number plus the file's position in the folder. The build checks that they match, so to move a prompt, rename the files.
 - Keep titles short (2–6 words). Add an optional one-line note under the code block only if it helps.
-- Then run `python scripts/build.py`. It regenerates `README.md` and `prompts.json` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
+- Then run `python scripts/build.py`. It regenerates `README.md`, `prompts.json` and `prompts.csv` and tells you if anything is wrong. Don't edit `README.md` by hand: the top and bottom live in `templates/`, the sections in `prompts/`.
 
 ### Preview the website (optional)
 
@@ -53,7 +53,7 @@ Then open http://localhost:8000. The site is rebuilt and deployed automatically 
 ## Pull request checklist
 
 - [ ] Prompt is a new file in the right `prompts/` folder, with a matching `id`
-- [ ] I ran `python scripts/build.py` and committed `README.md` and `prompts.json`
+- [ ] I ran `python scripts/build.py` and committed `README.md`, `prompts.json` and `prompts.csv`
 - [ ] Uses `{{variables}}` for user inputs
 - [ ] I tested it on: (model names)
 - [ ] It isn't a duplicate
@@ -70,7 +70,7 @@ Translations of the README into other languages are very welcome. Create `README
 ## For maintainers: approving form submissions
 
 1. Read the submission. If it needs changes, ask in the issue.
-2. Add the `approved` label. The **Prompt from issue** workflow creates the file, rebuilds `README.md` and `prompts.json`, and opens a pull request authored by the submitter. If something is wrong (unknown category, duplicate title, prompt too short), it explains the problem in the issue and removes the label.
+2. Add the `approved` label. The **Prompt from issue** workflow creates the file, rebuilds `README.md`, `prompts.json` and `prompts.csv`, and opens a pull request authored by the submitter. If something is wrong (unknown category, duplicate title, prompt too short), it explains the problem in the issue and removes the label.
 3. Merge with **Create a merge commit**, not squash, so the submitter stays the commit author.
 
 Pull requests opened by the workflow don't trigger other workflows, so the **Check prompts** run doesn't appear on them. The workflow runs the same `build.py --check` itself before opening the pull request.

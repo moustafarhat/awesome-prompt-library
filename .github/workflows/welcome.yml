@@ -24,4 +24,4 @@ jobs:
           pr-message: |
             Thanks for your first pull request! 🎉
 
-            If it adds a prompt, make sure you ran `python scripts/build.py` and committed `README.md` and `prompts.json` (the **Check prompts** run below tells you if anything is missing). Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.
+            If it adds a prompt, make sure you ran `python scripts/build.py` and committed `README.md`, `prompts.json` and `prompts.csv` (the **Check prompts** run below tells you if anything is missing). Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.

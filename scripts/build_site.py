@@ -160,7 +160,7 @@ def page(*, title: str, description: str, path: str, body: str, depth: int, og_t
 {body}
 </main>
 <footer class="wrap foot">
-<p>Free under <a href="{REPO_URL}/blob/main/LICENSE">CC0 1.0</a>: copy, change and use these prompts anywhere. <a href="{REPO_URL}/blob/main/CONTRIBUTING.md">Add a prompt</a> · <a href="{up}llms.txt">llms.txt</a> · <a href="{up}prompts.json">prompts.json</a></p>
+<p>Free under <a href="{REPO_URL}/blob/main/LICENSE">CC0 1.0</a>: copy, change and use these prompts anywhere. <a href="{REPO_URL}/blob/main/CONTRIBUTING.md">Add a prompt</a> · <a href="{up}llms.txt">llms.txt</a> · <a href="{up}prompts.json">prompts.json</a> · <a href="{up}prompts.csv">prompts.csv</a></p>
 </footer>
 </body>
 </html>
@@ -178,6 +178,7 @@ def build(out: Path) -> dict:
         shutil.copy2(f, out / "assets" / f.name)
     shutil.copy2(ROOT / ".github" / "social-preview.png", out / "assets" / "social-preview.png")
     shutil.copy2(ROOT / "prompts.json", out / "prompts.json")
+    shutil.copy2(ROOT / "prompts.csv", out / "prompts.csv")
 
     cats, prompts = [], []
     for s in sections:

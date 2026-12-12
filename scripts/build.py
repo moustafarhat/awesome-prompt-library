@@ -270,7 +270,9 @@ def render_json(sections: list[dict]) -> str:
 
 
 def render_csv(sections: list[dict]) -> str:
+    # Starts with a UTF-8 byte order mark so Excel opens accented and non-Latin text correctly.
     buffer = io.StringIO(newline="")
+    buffer.write("\ufeff")
     fields = ["id", "title", "category", "prompt", "variables"]
     writer = csv.DictWriter(buffer, fieldnames=fields, lineterminator="\n", quoting=csv.QUOTE_ALL)
     writer.writeheader()

@@ -30,7 +30,7 @@ Most prompt lists are a pile of one-liners like *"Act as a Linux terminal"*. Thi
 - **Fill-in-the-blank variables.** Anything in `{{double_braces}}` is yours to replace. Everything else is tested wording.
 - **Modern use cases.** AI coding agents, `AGENTS.md` / `CLAUDE.md` files, deep research, reasoning models, image & video generation, building AI apps — not just 2023 chat tricks.
 - **Model-agnostic.** No jailbreaks, no vendor lock-in. Paste into any capable model.
-- **One file per prompt.** Every prompt lives in [`prompts/`](prompts/) with its own link, and all of them are in [`prompts.json`](prompts.json) for apps and scripts or [`prompts.csv`](prompts.csv) for spreadsheet import. The CSV uses a JSON array in the `variables` column.
+- **One file per prompt.** Every prompt lives in [`prompts/`](prompts/) with its own link, and all of them are in [`prompts.json`](prompts.json) for apps and scripts or [`prompts.csv`](prompts.csv) for spreadsheet import. The CSV is UTF-8 with a byte order mark (`utf-8-sig` in Python) and has a JSON array in the `variables` column.
 - **Free forever.** CC0 public domain. Use it in products, courses, and companies with no attribution required.
 
 > **How to use:** find a category → copy the block → replace the `{{variables}}` → paste into your AI. That's it.
@@ -1908,7 +1908,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: pro
 Thank you to everyone who added a prompt, translated, or improved the library. [Join them](https://github.com/moustafarhat/awesome-prompt-library/issues/new?template=submit-prompt.yml): you'll be listed here.
 
 <table>
-  <tr><td align="center" valign="top" width="14%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=100" width="72" alt="@flaviomartil"><br><sub><b>@flaviomartil</b></sub></a><br><span title="1 prompt">📝</span> <span title="1 translation">🌍</span> <span title="1 example">💡</span></td></tr>
+  <tr><td align="center" valign="top" width="14%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=100" width="72" alt="@flaviomartil"><br><sub><b>@flaviomartil</b></sub></a><br><span title="1 prompt">📝</span> <span title="1 translation">🌍</span> <span title="1 example">💡</span></td><td align="center" valign="top" width="14%"><a href="https://github.com/amirplop"><img src="https://github.com/amirplop.png?size=100" width="72" alt="@amirplop"><br><sub><b>@amirplop</b></sub></a><br><span title="1 code change">🛠️</span></td></tr>
 </table>
 
 📝 prompts · 🌍 translations · 💡 examples · 🛠️ code changes · 📖 docs changes · 👀 reviews · 🤔 ideas

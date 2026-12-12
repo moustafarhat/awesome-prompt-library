@@ -22,7 +22,7 @@ La mayoría de las listas de prompts son un montón de frases sueltas del tipo *
 - **Variables para rellenar.** Todo lo que está entre `{{dobles llaves}}` es tuyo para reemplazar. El resto es texto ya probado.
 - **Casos de uso modernos.** Agentes de programación con IA, archivos `AGENTS.md` / `CLAUDE.md`, investigación profunda, modelos de razonamiento, generación de imágenes y vídeo, creación de apps de IA: no solo trucos de chat de 2023.
 - **Agnósticos al modelo.** Sin jailbreaks ni dependencias de un proveedor. Pégalos en cualquier modelo capaz.
-- **Un archivo por prompt.** Cada prompt vive en [`prompts/`](prompts/) con su propio enlace, y todos están en [`prompts.json`](prompts.json) para apps y scripts.
+- **Un archivo por prompt.** Cada prompt vive en [`prompts/`](prompts/) con su propio enlace, y todos están en [`prompts.json`](prompts.json) para apps y scripts, o en [`prompts.csv`](prompts.csv) para importarlos en una hoja de cálculo.
 - **Gratis para siempre.** CC0, dominio público. Úsalos en productos, cursos y empresas sin necesidad de atribución.
 
 > **Cómo usar:** elige una categoría → copia el bloque → reemplaza las `{{variables}}` → pégalo en tu IA. Eso es todo.

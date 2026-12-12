@@ -16,5 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Prompt files are valid and README.md / prompts.json are up to date
+      - name: Prompt files are valid and README.md / prompts.json / prompts.csv are up to date
         run: python scripts/build.py --check
+      - name: Build script tests
+        run: python -m unittest discover -s scripts

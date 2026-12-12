@@ -73,7 +73,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add prompts README.md prompts.json
+          git add prompts README.md prompts.json prompts.csv
           git commit --author="$AUTHOR <$AUTHOR_ID+$AUTHOR@users.noreply.github.com>" \
             -m "Add prompt $ID: $TITLE" -m "Submitted in #$NUMBER by @$AUTHOR."
           git push --force -u origin "$BRANCH"
@@ -82,7 +82,7 @@ jobs:
             echo "Adds prompt **$ID $TITLE** from #$NUMBER, submitted by @$AUTHOR."
             echo
             echo "- File: \`$FILE\`"
-            echo "- \`README.md\` and \`prompts.json\` regenerated, \`build.py --check\` passed."
+            echo "- \`README.md\`, \`prompts.json\` and \`prompts.csv\` regenerated, \`build.py --check\` passed."
             echo
             echo "Closes #$NUMBER"
             echo
