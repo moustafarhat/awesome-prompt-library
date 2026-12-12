@@ -1,6 +1,7 @@
 {
   "maintainers": ["moustafarhat"],
   "contributions": [
+    { "login": "amirplop", "type": "code", "what": "CSV export (prompts.csv)", "pr": 16 },
     { "login": "flaviomartil", "type": "translation", "what": "Spanish README", "pr": 14 },
     { "login": "flaviomartil", "type": "example", "what": "Example output for 6.1 Ruthless Editor", "pr": 11 }
   ]
