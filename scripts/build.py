@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build README.md and prompts.json from the files in prompts/. Standard library only.
+"""Build README.md, prompts.json and prompts.csv from the files in prompts/. Standard library only.
 
-    python scripts/build.py           # write README.md and prompts.json
+    python scripts/build.py           # write README.md, prompts.json and prompts.csv
     python scripts/build.py --check   # exit 1 if they are out of date or a prompt file is invalid
 
 Layout:
@@ -12,6 +12,8 @@ Layout:
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 import re
 import sys
@@ -244,7 +246,7 @@ def first_code_block(body: str) -> str:
     return m.group(1) if m else ""
 
 
-def render_json(sections: list[dict]) -> str:
+def prompt_records(sections: list[dict]) -> list[dict]:
     out = []
     for s in sections:
         for it in s["items"]:
@@ -260,7 +262,23 @@ def render_json(sections: list[dict]) -> str:
                 "author": it["meta"].get("author"),
                 "path": rel(it["path"]),
             })
-    return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
+    return out
+
+
+def render_json(sections: list[dict]) -> str:
+    return json.dumps(prompt_records(sections), ensure_ascii=False, indent=2) + "\n"
+
+
+def render_csv(sections: list[dict]) -> str:
+    buffer = io.StringIO(newline="")
+    fields = ["id", "title", "category", "prompt", "variables"]
+    writer = csv.DictWriter(buffer, fieldnames=fields, lineterminator="\n", quoting=csv.QUOTE_ALL)
+    writer.writeheader()
+    for record in prompt_records(sections):
+        row = {field: record[field] for field in fields}
+        row["variables"] = json.dumps(row["variables"], ensure_ascii=False, separators=(",", ":"))
+        writer.writerow(row)
+    return buffer.getvalue()
 
 
 def main() -> int:
@@ -270,7 +288,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    outputs = {ROOT / "README.md": render_readme(sections), ROOT / "prompts.json": render_json(sections)}
+    outputs = {ROOT / "README.md": render_readme(sections), ROOT / "prompts.json": render_json(sections), ROOT / "prompts.csv": render_csv(sections)}
     stale = []
     for path, content in outputs.items():
         current = path.read_text(encoding="utf-8").replace("\r\n", "\n") if path.exists() else None

@@ -30,7 +30,7 @@ Most prompt lists are a pile of one-liners like *"Act as a Linux terminal"*. Thi
 - **Fill-in-the-blank variables.** Anything in `{{double_braces}}` is yours to replace. Everything else is tested wording.
 - **Modern use cases.** AI coding agents, `AGENTS.md` / `CLAUDE.md` files, deep research, reasoning models, image & video generation, building AI apps — not just 2023 chat tricks.
 - **Model-agnostic.** No jailbreaks, no vendor lock-in. Paste into any capable model.
-- **One file per prompt.** Every prompt lives in [`prompts/`](prompts/) with its own link, and all of them are in [`prompts.json`](prompts.json) for apps and scripts.
+- **One file per prompt.** Every prompt lives in [`prompts/`](prompts/) with its own link, and all of them are in [`prompts.json`](prompts.json) for apps and scripts or [`prompts.csv`](prompts.csv) for spreadsheet import. The CSV uses a JSON array in the `variables` column.
 - **Free forever.** CC0 public domain. Use it in products, courses, and companies with no attribution required.
 
 > **How to use:** find a category → copy the block → replace the `{{variables}}` → paste into your AI. That's it.
