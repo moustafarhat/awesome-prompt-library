@@ -84,3 +84,10 @@ Prompts are credited automatically from each prompt's `author` field. For transl
 ```
 
 `type` is one of `translation`, `example`, `code`, `docs`, `review`, `idea`. Then run `python scripts/build.py`: the Contributors section in the README and on the website is regenerated, and `--check` fails if an entry is invalid.
+
+Or do both from the pull request, with a comment:
+
+- `/credit <type> <what>` adds the entry for the pull request's author and rebuilds, e.g. `/credit translation Spanish README`.
+- `/build` only rebuilds `README.md`, `prompts.json` and `prompts.csv`, for when a contributor forgot to.
+
+Both push a commit to the pull request branch. Only people with write access can use them. For pull requests from forks they need the `PR_COMMANDS_TOKEN` secret; see the top of `.github/workflows/pr-commands.yml`.
