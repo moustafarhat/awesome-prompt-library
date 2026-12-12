@@ -1,4 +1,4 @@
-"id","title","category","prompt","variables"
+﻿"id","title","category","prompt","variables"
 "1.1","The Prompt Engineer","Meta-Prompts (Prompts that Write Prompts)","You are an expert prompt engineer. I will describe what I want an AI to do. Your job is to write the best possible prompt for it.
 
 Process:

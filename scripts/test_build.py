@@ -30,7 +30,9 @@ class CsvExportTests(unittest.TestCase):
 
     def test_csv_matches_json_and_round_trips(self):
         with patch.object(build, "ROOT", self.root):
-            rows = list(csv.DictReader(io.StringIO(build.render_csv(self.sections))))
+            text = build.render_csv(self.sections)
+            self.assertTrue(text.startswith("\ufeff"))
+            rows = list(csv.DictReader(io.StringIO(text[1:])))
             records = json.loads(build.render_json(self.sections))
         self.assertEqual(len(rows), 1)
         self.assertEqual(list(rows[0]), ["id", "title", "category", "prompt", "variables"])
