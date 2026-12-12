@@ -22,8 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check prompts
-        run: python scripts/build.py --check
+      # Build rather than --check: the generated files may lag a few seconds behind
+      # (rebuild.yml commits them), and the site copies prompts.json.
+      - name: Build README.md, prompts.json and prompts.csv (validates the prompts)
+        run: python scripts/build.py
       - name: Build site
         run: python scripts/build_site.py
       - uses: actions/upload-pages-artifact@v3

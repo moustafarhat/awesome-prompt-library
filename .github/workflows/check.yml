@@ -16,7 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Prompt files are valid and README.md / prompts.json / prompts.csv are up to date
-        run: python scripts/build.py --check
+      # README.md, prompts.json and prompts.csv don't have to be committed: rebuild.yml
+      # regenerates them on main after merging. This only checks the prompt files.
+      - name: Prompt files are valid
+        run: python scripts/build.py
       - name: Build script tests
         run: python -m unittest discover -s scripts

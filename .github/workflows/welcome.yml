@@ -23,4 +23,4 @@ jobs:
           pr_message: |
             Thanks for your first pull request! 🎉
 
-            If it adds a prompt, make sure you ran `python scripts/build.py` and committed `README.md`, `prompts.json` and `prompts.csv` (the **Check prompts** run below tells you if anything is missing). Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.
+            If it adds a prompt, the **Check prompts** run below tells you if anything is wrong. You don't need to commit `README.md`, `prompts.json` or `prompts.csv`: they are rebuilt automatically after merging. Add `author: "your-github-username"` to the prompt's frontmatter to be credited on the website.

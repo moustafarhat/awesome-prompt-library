@@ -1896,7 +1896,7 @@ Have a prompt that consistently gets great results? There are two ways to add it
 
 1. Fork the repo
 2. Add a file to the right folder in [`prompts/`](prompts/), following the format of the other files (frontmatter + code block + `{{variables}}`)
-3. Run `python scripts/build.py` to regenerate `README.md` and `prompts.json` (don't edit `README.md` by hand)
+3. Optionally run `python scripts/build.py` to check it. `README.md`, `prompts.json` and `prompts.csv` are regenerated after merging, so don't edit or commit them
 4. Open a pull request with a one-line description of what the prompt does and which model(s) you tested it on
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Quality over quantity: prompts must be original, specific, tested, and free of jailbreaks.

@@ -1,22 +1,16 @@
-# Maintainer commands in pull request comments:
+# Maintainer command in a merged pull request's comments:
 #
-#   /build                  regenerate README.md, prompts.json and prompts.csv on the PR branch
-#   /credit <type> <what>   credit the PR author in contributors.json, then build
+#   /credit <type> <what>   credit the PR author in contributors.json
 #                           type: translation, example, code, docs, review, idea
 #                           e.g. /credit translation Spanish README
 #
-# Only people with write access can run them; anyone else gets a 👎 reaction.
+# Adds the entry (with the author's login and the PR number) to main, rebuilds
+# README.md, prompts.json and prompts.csv, pushes, and redeploys the website.
+# Prompts need no command: they are credited from their `author` field.
 #
-# Safety: this runs from main with a write token, so it never runs pull request
-# code. build.py is always taken from main, and a PR that changes scripts/ or
-# .github/ is refused. The commit goes on top of the exact head the command saw;
-# if the branch moved meanwhile, the push is rejected and nothing changes.
-#
-# Pushing to a PR from a fork needs the secret PR_COMMANDS_TOKEN: a fine-grained
-# personal access token for this repository with "Contents: read and write", and
-# the PR must allow edits by maintainers (the default). Without the secret, the
-# commands work on branches of this repository only, and checks don't re-run on
-# the new commit (GitHub doesn't start workflows for GITHUB_TOKEN pushes).
+# Only people with write access can run it; anyone else gets a 👎 reaction.
+# No secret needed: it commits to main with GITHUB_TOKEN and never checks out
+# pull request code. The comment text reaches scripts only through env vars.
 
 name: PR commands
 
@@ -25,26 +19,22 @@ on:
     types: [created]
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-
-concurrency:
-  group: pr-commands-${{ github.event.issue.number }}
-  cancel-in-progress: false
+  actions: write        # redeploy the website (pages.yml)
+  contents: write       # push to main
+  issues: write         # reactions and replies
+  pull-requests: read
 
 jobs:
-  run:
-    if: >-
-      github.event.issue.pull_request &&
-      (startsWith(github.event.comment.body, '/build') || startsWith(github.event.comment.body, '/credit'))
+  credit:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/credit')
     runs-on: ubuntu-latest
+    concurrency:
+      group: pr-commands-credit
+      cancel-in-progress: false
     steps:
       - name: Check the command
         id: cmd
         uses: actions/github-script@v8
-        env:
-          HAS_PAT: ${{ secrets.PR_COMMANDS_TOKEN != '' }}
         with:
           script: |
             const TYPES = ['translation', 'example', 'code', 'docs', 'review', 'idea'];
@@ -52,14 +42,15 @@ jobs:
             const comment = context.payload.comment;
             const react = (content) => github.rest.reactions.createForIssueComment(
               { owner, repo, comment_id: comment.id, content });
-            const reply = (text) => github.rest.issues.createComment(
-              { owner, repo, issue_number: context.issue.number, body: text });
-            const stop = async (text) => { await react('confused'); await reply(text); core.setOutput('go', 'false'); };
+            const stop = async (text) => {
+              await react('confused');
+              await github.rest.issues.createComment({ owner, repo, issue_number: context.issue.number, body: text });
+              core.setOutput('go', 'false');
+            };
 
             const first = comment.body.trim().split(/\r?\n/)[0];
-            const m = first.match(/^\/(build|credit)(?:[ \t]+(.*))?$/);
-            if (!m) { core.setOutput('go', 'false'); return; }   // e.g. "/builder": not ours
-            const [, command, rest = ''] = m;
+            const m = first.match(/^\/credit(?:[ \t]+(.*))?$/);
+            if (!m) { core.setOutput('go', 'false'); return; }   // e.g. "/credits": not ours
 
             const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel(
               { owner, repo, username: comment.user.login });
@@ -69,83 +60,50 @@ jobs:
               return;
             }
 
+            const cm = (m[1] || '').trim().match(/^(\S+)\s+(.+)$/);
+            const type = cm ? cm[1].toLowerCase() : '';
+            const what = cm ? cm[2].trim() : '';
+            if (!TYPES.includes(type) || !what || what.length > 120) {
+              return stop([
+                'Usage: `/credit <type> <what>`, for example `/credit translation Spanish README`.',
+                `\`type\` is one of ${TYPES.map((t) => '`' + t + '`').join(', ')}; \`what\` is at most 120 characters.`,
+                'Prompts need no command: they are credited from their `author` field.',
+              ].join('\n'));
+            }
+
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: context.issue.number });
-            if (pr.state !== 'open') return stop(`\`/${command}\` only works on open pull requests.`);
-
-            let type = '', what = '';
-            if (command === 'credit') {
-              const cm = rest.trim().match(/^(\S+)\s+(.+)$/);
-              type = cm ? cm[1].toLowerCase() : '';
-              what = cm ? cm[2].trim() : '';
-              if (!TYPES.includes(type) || !what || what.length > 120) {
-                return stop([
-                  'Usage: `/credit <type> <what>`, for example `/credit translation Spanish README`.',
-                  `\`type\` is one of ${TYPES.map((t) => '`' + t + '`').join(', ')}; \`what\` is at most 120 characters.`,
-                  'Prompts need no credit command: they are credited from their `author` field.',
-                ].join('\n'));
-              }
-            }
-
-            const files = await github.paginate(github.rest.pulls.listFiles,
-              { owner, repo, pull_number: pr.number, per_page: 100 });
-            const touched = files.map((f) => f.filename).filter((f) => /^(scripts|\.github)\//.test(f));
-            if (touched.length) {
-              return stop(`This pull request changes \`${touched[0]}\`${touched.length > 1 ? ' and more' : ''}, so the build won't run it from here. Run \`python scripts/build.py\` locally instead.`);
-            }
-
-            const fork = pr.head.repo?.full_name !== `${owner}/${repo}`;
-            if (fork && process.env.HAS_PAT !== 'true') {
-              return stop('This pull request comes from a fork. Pushing to it needs the `PR_COMMANDS_TOKEN` secret (see the top of `.github/workflows/pr-commands.yml`).');
-            }
-            if (fork && !pr.maintainer_can_modify) {
-              return stop('Please tick **Allow edits by maintainers** on this pull request, then run the command again.');
-            }
+            if (!pr.merged) return stop('`/credit` works once the pull request is merged, so credit only lands for merged work. Run it again after merging.');
 
             await react('eyes');
             core.setOutput('go', 'true');
-            core.setOutput('command', command);
             core.setOutput('type', type);
             core.setOutput('what', what);
             core.setOutput('author', pr.user.login);
             core.setOutput('pr', String(pr.number));
-            core.setOutput('head_repo', pr.head.repo.full_name);
-            core.setOutput('head_ref', pr.head.ref);
-            core.setOutput('head_sha', pr.head.sha);
 
-      - name: Check out the pull request
+      - uses: actions/checkout@v4
         if: steps.cmd.outputs.go == 'true'
-        uses: actions/checkout@v4
         with:
-          repository: ${{ steps.cmd.outputs.head_repo }}
-          ref: ${{ steps.cmd.outputs.head_sha }}
-          path: pr
-          persist-credentials: false
-
-      - name: Check out build.py from main
-        if: steps.cmd.outputs.go == 'true'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          path: trusted
-          sparse-checkout: scripts/build.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
+          ref: main
 
       - uses: actions/setup-python@v5
         if: steps.cmd.outputs.go == 'true'
         with:
           python-version: "3.12"
 
-      - name: Add the credit
-        if: steps.cmd.outputs.go == 'true' && steps.cmd.outputs.command == 'credit'
-        working-directory: pr
+      - name: Add the credit, rebuild and push to main
+        id: push
+        if: steps.cmd.outputs.go == 'true'
         env:
           LOGIN: ${{ steps.cmd.outputs.author }}
           TYPE: ${{ steps.cmd.outputs.type }}
           WHAT: ${{ steps.cmd.outputs.what }}
           PR: ${{ steps.cmd.outputs.pr }}
+          ACTOR: ${{ github.event.comment.user.login }}
         run: |
-          python - <<'EOF'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          cat > "$RUNNER_TEMP/credit.py" <<'EOF'
           import json, os
           from pathlib import Path
           p = Path("contributors.json")
@@ -161,64 +119,52 @@ jobs:
           p.write_text('{\n  "maintainers": ' + json.dumps(data["maintainers"], ensure_ascii=False)
                        + ',\n  "contributions": [\n' + rows + "\n  ]\n}\n", encoding="utf-8", newline="\n")
           EOF
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python "$RUNNER_TEMP/credit.py"
+            python scripts/build.py
+            if git diff --quiet; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit -q -am "Credit $LOGIN for #$PR ($TYPE)" -m "Requested with /credit by $ACTOR."
+            if git push -q origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "main moved while building; trying again ($attempt/3)."
+          done
+          exit 1
 
-      - name: Build
-        id: build
-        if: steps.cmd.outputs.go == 'true'
-        working-directory: pr
-        run: |
-          cp ../trusted/scripts/build.py scripts/build.py
-          python scripts/build.py
-          python scripts/build.py --check
-          git checkout -- scripts/build.py
-          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-          git status --short
-
-      - name: Commit and push
-        id: push
-        if: steps.build.outputs.changed == 'true'
-        working-directory: pr
+      - name: Redeploy the website
+        if: steps.push.outputs.changed == 'true'
         env:
-          TOKEN: ${{ secrets.PR_COMMANDS_TOKEN || github.token }}
-          HEAD_REPO: ${{ steps.cmd.outputs.head_repo }}
-          HEAD_REF: ${{ steps.cmd.outputs.head_ref }}
-          COMMAND: ${{ steps.cmd.outputs.command }}
-          ACTOR: ${{ github.event.comment.user.login }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          if [ "$COMMAND" = credit ]; then msg="Credit contributor and rebuild"; else msg="Rebuild README.md, prompts.json and prompts.csv"; fi
-          git commit -q -am "$msg" -m "Requested with /$COMMAND by $ACTOR."
-          git push "https://x-access-token:${TOKEN}@github.com/${HEAD_REPO}.git" "HEAD:refs/heads/${HEAD_REF}"
-          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       - name: Report back
         if: always() && steps.cmd.outputs.go == 'true'
         uses: actions/github-script@v8
         env:
-          COMMAND: ${{ steps.cmd.outputs.command }}
-          CHANGED: ${{ steps.build.outputs.changed }}
+          CHANGED: ${{ steps.push.outputs.changed }}
           SHA: ${{ steps.push.outputs.sha }}
-          HAS_PAT: ${{ secrets.PR_COMMANDS_TOKEN != '' }}
           OUTCOME: ${{ job.status }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const cmd = '`/' + process.env.COMMAND + '`';
             let text, reaction;
             if (process.env.OUTCOME !== 'success') {
               reaction = '-1';
-              text = `${cmd} failed: see [the run](${runUrl}). If the branch changed while it ran, run the command again.`;
+              text = `\`/credit\` failed: see [the run](${runUrl}).`;
             } else if (process.env.CHANGED !== 'true') {
               reaction = '+1';
-              text = `${cmd}: nothing to change, everything is already up to date.`;
+              text = '`/credit`: already credited, nothing to change.';
             } else {
               reaction = 'rocket';
-              text = `${cmd}: pushed ${process.env.SHA} ([run](${runUrl})).`;
-              if (process.env.HAS_PAT !== 'true') {
-                text += '\n\nChecks don\'t re-run on a commit pushed with `GITHUB_TOKEN`. Add the `PR_COMMANDS_TOKEN` secret so they do.';
-              }
+              text = `\`/credit\`: added to \`contributors.json\` on main in ${process.env.SHA}; the website is redeploying ([run](${runUrl})).`;
             }
             await github.rest.reactions.createForIssueComment(
               { owner, repo, comment_id: context.payload.comment.id, content: reaction });
