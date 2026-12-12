@@ -22,7 +22,7 @@ permissions:
   actions: write        # redeploy the website (pages.yml)
   contents: write       # push to main
   issues: write         # reactions and replies
-  pull-requests: read
+  pull-requests: write  # reactions on PR comments need write
 
 jobs:
   credit:
