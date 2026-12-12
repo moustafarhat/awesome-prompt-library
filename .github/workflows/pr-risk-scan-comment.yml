@@ -1,0 +1,88 @@
+# PR risk scan, part 2 of 2 (writer). Part 1 is pr-risk-scan.yml.
+# Adapted from github/awesome-copilot (MIT).
+#
+# Runs from the default branch with a write token after the scan finishes, so
+# the report also reaches pull requests from forks. The report comes from a run
+# on pull request code, so it is treated as untrusted: it is posted only on the
+# pull request whose head matches that run, with mentions neutralised.
+#
+# workflow_run only fires for workflows on the default branch: this does
+# nothing until it is merged.
+
+name: PR risk scan comment
+
+on:
+  workflow_run:
+    workflows: ["PR risk scan"]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request'
+    steps:
+      - name: Download the scan results
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-risk-scan-results
+          path: ${{ runner.temp }}/pr-risk-results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Post or update the report
+        if: steps.download.outcome == 'success'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const MARKER = '<!-- pr-risk-scan-results -->';
+            const ZWSP = String.fromCharCode(0x200b);
+            const dir = path.join(process.env.RUNNER_TEMP, 'pr-risk-results');
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+
+            let meta, body;
+            try {
+              meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+              body = fs.readFileSync(path.join(dir, 'report.md'), 'utf8');
+            } catch {
+              core.warning('Scan results are incomplete; nothing to post.');
+              return;
+            }
+            if (!Number.isInteger(meta.pr_number) || meta.pr_number < 1) {
+              core.warning('Invalid pull request number in the results.');
+              return;
+            }
+
+            // The results may only go to the pull request this run was for.
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: meta.pr_number });
+            if (pr.state !== 'open') { core.info(`#${pr.number} is closed.`); return; }
+            if (pr.base.repo.full_name.toLowerCase() !== `${owner}/${repo}`.toLowerCase() ||
+                (pr.head.repo?.full_name || '').toLowerCase() !== (run.head_repository?.full_name || '').toLowerCase() ||
+                pr.head.ref !== run.head_branch) {
+              throw new Error(`#${pr.number} does not match the run that produced these results.`);
+            }
+            if (pr.head.sha !== run.head_sha) {
+              core.info(`Skipping stale results for #${pr.number}: a newer commit is being scanned.`);
+              return;
+            }
+
+            body = body.replace(/@/g, '@' + ZWSP);
+            if (body.length > 65000) body = body.slice(0, 65000) + '\n\n_...(truncated)..._';
+            if (!body.startsWith(MARKER)) body = `${MARKER}\n${body.replaceAll(MARKER, '')}`;
+
+            const comments = await github.paginate(github.rest.issues.listComments,
+              { owner, repo, issue_number: pr.number, per_page: 100 });
+            const mine = comments.find((c) => c.user?.type === 'Bot' && (c.body || '').startsWith(MARKER));
+            if (mine && mine.body === body) { core.info('Report already up to date.'); return; }
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            core.info(`Risk scan report ${mine ? 'updated' : 'posted'} on #${pr.number}.`);

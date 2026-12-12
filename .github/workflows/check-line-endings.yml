@@ -1,0 +1,31 @@
+# Fails when a committed text file has CRLF or mixed line endings.
+# Adapted from github/awesome-copilot (MIT); checks what git stores (the index),
+# for every tracked file, not only Markdown.
+
+name: Check line endings
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  line-endings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: No CRLF in committed files
+        run: |
+          bad=$(git ls-files --eol | awk -F'\t' '$1 ~ /i\/(crlf|mixed)/ {print $2}')
+          if [ -n "$bad" ]; then
+            echo "::error::These files have CRLF line endings (run: git add --renormalize .):"
+            echo "$bad"
+            exit 1
+          fi
+          echo "No CRLF line endings."
